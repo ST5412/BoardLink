@@ -1,0 +1,125 @@
+{
+  "sparkfun": "ftdi",
+  "revision": "7f19f16b62e3f3e857c6f2e4e682809e38ac6ba8",
+  "components": {
+    "C1": {
+      "name": "0.1uF",
+      "pins": {
+        "2": {
+          "name": "2",
+          "net": "GND"
+        }
+      }
+    },
+    "C2": {
+      "name": "0.1uF",
+      "pins": {
+        "2": {
+          "name": "2",
+          "net": "GND"
+        }
+      }
+    },
+    "C5": {
+      "name": "10uF",
+      "pins": {
+        "C": {
+          "name": "-",
+          "net": "GND"
+        }
+      }
+    },
+    "JP1": {
+      "name": "M06",
+      "pins": {
+        "1": {
+          "name": "1",
+          "net": "GND"
+        },
+        "2": {
+          "name": "2",
+          "net": "CTS"
+        },
+        "3": {
+          "name": "3",
+          "net": "POWER"
+        },
+        "4": {
+          "name": "4",
+          "net": "TXO"
+        },
+        "5": {
+          "name": "5",
+          "net": "RXI"
+        },
+        "6": {
+          "name": "6",
+          "net": "DTR"
+        }
+      }
+    },
+    "SJ2": {
+      "name": "SOLDERJUMPER_2WAY",
+      "pins": {
+        "2": {
+          "name": "2",
+          "net": "POWER"
+        }
+      }
+    },
+    "U1": {
+      "name": "FT232RL",
+      "pins": {
+        "1": {
+          "name": "TXD",
+          "net": "TXO"
+        },
+        "11": {
+          "name": "CTS",
+          "net": "CTS"
+        },
+        "18": {
+          "name": "GND18",
+          "net": "GND"
+        },
+        "2": {
+          "name": "DTR",
+          "net": "DTR"
+        },
+        "21": {
+          "name": "GND21",
+          "net": "GND"
+        },
+        "25": {
+          "name": "AGND",
+          "net": "GND"
+        },
+        "26": {
+          "name": "TEST",
+          "net": "GND"
+        },
+        "4": {
+          "name": "VCCIO",
+          "net": "POWER"
+        },
+        "5": {
+          "name": "RXD",
+          "net": "RXI"
+        },
+        "7": {
+          "name": "GND7",
+          "net": "GND"
+        }
+      }
+    },
+    "X2": {
+      "name": "USB",
+      "pins": {
+        "GND": {
+          "name": "GND",
+          "net": "GND"
+        }
+      }
+    }
+  }
+}

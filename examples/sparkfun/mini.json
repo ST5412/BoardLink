@@ -1,0 +1,253 @@
+{
+  "sparkfun": "mini",
+  "revision": "bcf8de441f8ebe9e21377c4a0d12794670dc2551",
+  "components": {
+    "C1": {
+      "name": "0.1uF",
+      "pins": {
+        "1": {
+          "name": "1",
+          "net": "GND"
+        }
+      }
+    },
+    "C10": {
+      "name": "0.1uF",
+      "pins": {
+        "1": {
+          "name": "1",
+          "net": "VCC"
+        },
+        "2": {
+          "name": "2",
+          "net": "GND"
+        }
+      }
+    },
+    "C13": {
+      "name": "10uF",
+      "pins": {
+        "A": {
+          "name": "+",
+          "net": "VCC"
+        },
+        "C": {
+          "name": "-",
+          "net": "GND"
+        }
+      }
+    },
+    "C19": {
+      "name": "10uF",
+      "pins": {
+        "C": {
+          "name": "-",
+          "net": "GND"
+        }
+      }
+    },
+    "C2": {
+      "name": "0.1uF",
+      "pins": {
+        "2": {
+          "name": "2",
+          "net": "DTR"
+        }
+      }
+    },
+    "C3": {
+      "name": "0.1uF",
+      "pins": {
+        "1": {
+          "name": "1",
+          "net": "GND"
+        },
+        "2": {
+          "name": "2",
+          "net": "VCC"
+        }
+      }
+    },
+    "D3": {
+      "name": "Green",
+      "pins": {
+        "C": {
+          "name": "C",
+          "net": "GND"
+        }
+      }
+    },
+    "JP1": {
+      "name": "FTDI Basic",
+      "pins": {
+        "1": {
+          "name": "DTR",
+          "net": "DTR"
+        },
+        "2": {
+          "name": "RXI",
+          "net": "TXO"
+        },
+        "3": {
+          "name": "TXO",
+          "net": "RXI"
+        },
+        "4": {
+          "name": "VCC",
+          "net": "VCC"
+        },
+        "5": {
+          "name": "CTS",
+          "net": "GND"
+        },
+        "6": {
+          "name": "GND",
+          "net": "GND"
+        }
+      }
+    },
+    "JP6": {
+      "name": "M12",
+      "pins": {
+        "2": {
+          "name": "2",
+          "net": "GND"
+        },
+        "4": {
+          "name": "4",
+          "net": "VCC"
+        }
+      }
+    },
+    "JP7": {
+      "name": "M12",
+      "pins": {
+        "11": {
+          "name": "11",
+          "net": "RXI"
+        },
+        "12": {
+          "name": "12",
+          "net": "TXO"
+        },
+        "9": {
+          "name": "9",
+          "net": "GND"
+        }
+      }
+    },
+    "Q1": {
+      "name": "8/16/20MHz",
+      "pins": {
+        "2": {
+          "name": "2",
+          "net": "GND"
+        }
+      }
+    },
+    "R1": {
+      "name": "RESISTOR",
+      "pins": {
+        "2": {
+          "name": "2",
+          "net": "VCC"
+        }
+      }
+    },
+    "R11": {
+      "name": "10K",
+      "pins": {
+        "1": {
+          "name": "1",
+          "net": "GND"
+        }
+      }
+    },
+    "R2": {
+      "name": "10K",
+      "pins": {
+        "2": {
+          "name": "2",
+          "net": "VCC"
+        }
+      }
+    },
+    "R3": {
+      "name": "RESISTOR",
+      "pins": {
+        "2": {
+          "name": "2",
+          "net": "VCC"
+        }
+      }
+    },
+    "S1": {
+      "name": "Reset",
+      "pins": {
+        "1": {
+          "name": "1",
+          "net": "GND"
+        },
+        "2": {
+          "name": "1",
+          "net": "GND"
+        }
+      }
+    },
+    "SJ1": {
+      "name": "SOLDERJUMPER",
+      "pins": {
+        "2": {
+          "name": "2",
+          "net": "VCC"
+        }
+      }
+    },
+    "U1": {
+      "name": "ATMEGA328",
+      "pins": {
+        "18": {
+          "name": "AVCC",
+          "net": "VCC"
+        },
+        "21": {
+          "name": "GND@2",
+          "net": "GND"
+        },
+        "3": {
+          "name": "GND@1",
+          "net": "GND"
+        },
+        "30": {
+          "name": "PD0(RXD)",
+          "net": "RXI"
+        },
+        "31": {
+          "name": "PD1(TXD)",
+          "net": "TXO"
+        },
+        "4": {
+          "name": "VCC@1",
+          "net": "VCC"
+        },
+        "5": {
+          "name": "AGND",
+          "net": "GND"
+        },
+        "6": {
+          "name": "VCC@2",
+          "net": "VCC"
+        }
+      }
+    },
+    "U2": {
+      "name": "MIC5205",
+      "pins": {
+        "2": {
+          "name": "GND",
+          "net": "GND"
+        }
+      }
+    }
+  }
+}
