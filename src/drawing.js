@@ -32,19 +32,23 @@ function wiring(s,res,selected=-1,print=false){
     <text x="${textX}" y="${y-1}" font-size="16" font-weight="700" text-anchor="${tx}" fill="${tag}">${roleName[p.role]}</text>
     <text x="${textX}" y="${y+15}" font-size="11.5" text-anchor="${tx}" fill="#bee0df">${E(short(p.net||'无网络',15))}</text></g>`
   }
-  const wires=rows.map((r,i)=>{
+  // Separate the crossing points of long diagonals. Keep the selected wire on top.
+  const priority=r=>r.i===selected?3:r.level==='bad'?2:r.level==='wait'?1:0
+  const wires=rows.map((r,i)=>({r,i})).sort((a,b)=>priority(a.r)-priority(b.r)).map(({r,i})=>{
     const {level,p,q}=r
     const y=pos(i,rows.length),z=q?pos(showB.indexOf(q),showB.length):y
     const color=level==='bad'?'#e34d3f':level==='wait'?'#ba7911':p.role==='GND'?'#5d7387':p.role==='IN'||p.role==='OUT'?'#d79727':'#009982'
-    const d=q?`M208 ${y} C383 ${y} 417 ${z} 592 ${z}`:`M208 ${y}H394`
+    const offset=Math.abs(z-y)>=pitch*1.5?Math.sign(y-z)*78:0
+    const d=q?`M208 ${y} C${383+offset} ${y} ${417+offset} ${z} 592 ${z}`:`M208 ${y}H394`
     const label=level==='bad'?'!':level==='wait'?'?':p.role==='TX'||p.role==='OUT'?'→':p.role==='RX'||p.role==='IN'?'←':'⏚'
-    const x=263,ly=y+(z-y)*.039
-    return `<g data-wire="${r.i}" ${print?'':`tabindex="0" role="button" aria-label="${E(p.id+' 脚 '+r.text)}"`} style="cursor:pointer"><title>${E(p.id+' → '+(r.dest||'未接')+' '+r.text)}</title>
+    const x=263+offset*.294,ly=y+(z-y)*.039
+    return `<g class="wire" ${print?'':`data-act="focus" data-i="${r.i}"`} style="cursor:pointer"><title>${E(p.id+' → '+(r.dest||'未接')+' '+r.text)}</title>
     <path d="${d}" fill="none" stroke="#f5f9fb" stroke-width="10"/>
-    <path d="${d}" fill="none" stroke="${color}" stroke-width="${selected===r.i?6:3.6}" stroke-linecap="round" ${q?'':'stroke-dasharray="7 6"'}/>
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="${selected===r.i?6:3.6}" stroke-linecap="round" ${q&&level!=='wait'?'':'stroke-dasharray="7 6"'}/>
     <path d="${d}" fill="none" stroke="transparent" stroke-width="21"/>
+    <g ${print?'':`data-wire="${r.i}" tabindex="0" role="button" aria-label="${E(p.id+' 脚 '+r.text)}"`}>
     <circle cx="${x}" cy="${ly}" r="11" fill="#fff" stroke="${color}" stroke-width="1.8"/>
-    <text x="${x}" y="${ly+5.1}" fill="${color}" text-anchor="middle" font-size="15" font-weight="bold">${label==='⏚'?'−':label}</text>
+    <text x="${x}" y="${ly+5.1}" fill="${color}" text-anchor="middle" font-size="15" font-weight="bold">${label==='⏚'?'−':label}</text></g>
     ${!q?`<text x="406" y="${y+5}" font-size="13" fill="${color}">${E(r.dest?'无此针':'未连接')}</text>`:''}</g>`
   }).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 ${height}" class="drawing" style="font-family:Consolas,'Microsoft YaHei',sans-serif" aria-label="从 A 到 B 的逐针接线图">

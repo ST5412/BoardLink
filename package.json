@@ -1,6 +1,6 @@
 {
   "name": "boardlink-uart",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "BoardLink 双板串口接线检查与版本兼容分析",
   "scripts": {
