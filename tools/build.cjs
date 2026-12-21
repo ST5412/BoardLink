@@ -1,0 +1,8 @@
+const fs=require('node:fs'),path=require('node:path')
+const root=path.join(__dirname,'..')
+const load=file=>fs.readFileSync(path.join(root,file),'utf8')
+const fixtures=Object.fromEntries(['controller','display','display-v2'].map(k=>[k,JSON.parse(load('examples/'+k+'.enet'))]))
+const script=['core','demo','drawing','app'].map(k=>load('src/'+k+'.js')).join('\n;\n')
+const html=load('src/page.html').replace('/*CSS*/',()=>load('src/style.css')).replace('/*DATA*/',()=>JSON.stringify(fixtures).replaceAll('<','\\u003c')).replace('/*JS*/',()=>script.replace(/<\/script/gi,'<\\/script'))
+fs.writeFileSync(path.join(root,'BoardLink.html'),html)
+console.log('BoardLink.html · '+Buffer.byteLength(html)+' bytes')

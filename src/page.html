@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BoardLink · 双板接线检查</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#51e4b3"/><path d="M8 11h7l6 14h7M8 25h7l6-14h7" stroke="#102733" stroke-width="2.7"/><g fill="#102733"><circle cx="8" cy="11" r="3"/><circle cx="8" cy="25" r="3"/><circle cx="28" cy="11" r="3"/><circle cx="28" cy="25" r="3"/></g></svg>BoardLink</div>
+<div class="local"><i></i>本地离线</div><div class="spacer"></div>
+<button data-act="help">使用指南</button><button data-act="load">打开方案</button>
+<button data-act="save">保存方案</button><button data-act="export" class="mint">导出接线图 ↗</button>
+</div></header>
+<main id="main"></main>
+<dialog id="modal" aria-labelledby="modtitle"></dialog>
+<input hidden type="file" id="file" accept=".enet,.json">
+<div id="toast" role="status"></div>
+<script>const EXAMPLES=/*DATA*/;
+/*JS*/</script></body></html>
