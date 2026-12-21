@@ -1,62 +1,191 @@
 {
   "version": "2.0.0",
-  "example": "BoardLink / synthetic demo",
   "components": {
-    "jack": {
+    "gge1": {
       "props": {
+        "Unique ID": "gge1",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "0e6a5e6e6c648bf8",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "03b02d138f198c37",
         "Designator": "J1",
-        "DeviceName": "HDR-1x04"
+        "Name": "BL_Header",
+        "Group ID": "",
+        "Channel ID": "$1I1",
+        "Reuse Block": "",
+        "DeviceName": "BL_Header",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
       },
       "pinInfoMap": {
         "1": {
-          "number": "1",
           "name": "3V3",
-          "net": "+3V3"
+          "number": "1",
+          "net": "+3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
         },
         "2": {
-          "number": "2",
           "name": "TX",
-          "net": "A_UART_TX"
+          "number": "2",
+          "net": "A_UART_TX",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
         },
         "3": {
-          "number": "3",
           "name": "RX",
-          "net": "A_UART_RX"
+          "number": "3",
+          "net": "A_UART_RX",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "3"
+          }
         },
         "4": {
-          "number": "4",
           "name": "GND",
-          "net": "GND"
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
         }
       }
     },
-    "chip": {
+    "gge2": {
       "props": {
+        "Unique ID": "gge2",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "f210a113ed39f0c3",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "af54ad801a085bd4",
         "Designator": "U1",
-        "DeviceName": "DEMO-MCU"
+        "Name": "BL_UART",
+        "Group ID": "",
+        "Channel ID": "$1I2",
+        "Reuse Block": "",
+        "DeviceName": "BL_UART",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
       },
       "pinInfoMap": {
         "1": {
-          "number": "1",
           "name": "VDD",
-          "net": "+3V3"
+          "number": "1",
+          "net": "+3V3",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
         },
         "2": {
-          "number": "2",
           "name": "UART_TX",
-          "net": "A_UART_TX"
+          "number": "2",
+          "net": "A_UART_TX",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
         },
         "3": {
-          "number": "3",
           "name": "UART_RX",
-          "net": "A_UART_RX"
+          "number": "3",
+          "net": "A_UART_RX",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "3"
+          }
         },
         "4": {
-          "number": "4",
           "name": "GND",
-          "net": "GND"
+          "number": "4",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
         }
       }
     }
-  }
+  },
+  "designRule": {
+    "trackPhysics": {
+      "copperThickness1oz": {
+        "name": "copperThickness1oz",
+        "isDefault": true,
+        "unit": "mm",
+        "strokeValue": {
+          "common": {
+            "min": 0.127,
+            "max": 2.54,
+            "default": 0.254
+          }
+        }
+      },
+      "copperThickness2oz": {
+        "name": "copperThickness2oz",
+        "isDefault": false,
+        "unit": "mm",
+        "strokeValue": {
+          "common": {
+            "min": 0.203,
+            "max": 2.54,
+            "default": 0.254
+          }
+        }
+      }
+    },
+    "netRule": {
+      "+3V3": {
+        "net": "+3V3",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "A_UART_TX": {
+        "net": "A_UART_TX",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "A_UART_RX": {
+        "net": "A_UART_RX",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "GND": {
+        "net": "GND",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      }
+    }
+  },
+  "differentialPair": {},
+  "netClass": {},
+  "equalLengthNetGroup": {},
+  "differentialPairGroups": {}
 }
