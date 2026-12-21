@@ -1,0 +1,13 @@
+{
+  "name": "boardlink-uart",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BoardLink 双板串口接线检查与版本兼容分析",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "build": "node tools/build.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

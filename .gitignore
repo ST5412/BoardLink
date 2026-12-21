@@ -1,0 +1,7 @@
+work/
+node_modules/
+*.local.*
+*.log
+*.bl.json
+.DS_Store
+Thumbs.db
