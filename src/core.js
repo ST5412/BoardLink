@@ -86,10 +86,17 @@
   function validate(s){
     validateBoard(s.a);validateBoard(s.b)
     need(Array.isArray(s.map)&&s.map.length===s.a.pins.length&&s.map.every(x=>typeof x==='string'&&str(x)===x),'线束对应表无效')
+    if(s.before!==undefined)need(Array.isArray(s.before)&&s.before.length===s.map.length&&s.before.every(x=>typeof x==='string'&&str(x)===x),'旧线序无效')
     need(Array.isArray(s.locks)&&s.locks.length===s.map.length&&s.locks.every(v=>typeof v==='boolean'),'锁定信息无效')
     return s
   }
   const opposite={TX:'RX',RX:'TX'}
+  // Conventional rail names are hints only. They do not establish ratings.
+  function nominal(net){
+    const m=net.toUpperCase().match(/^\+?(\d{1,2})(?:\.(\d+))?V(\d*)$/)
+    if(!m||m[2]&&m[3]) return null
+    return Number(m[1]+'.'+(m[2]||m[3]||'0'))
+  }
   function pair(p,q){
     if(!q) return ['bad','目标针脚不存在']
     const x=p.role, y=q.role
@@ -101,6 +108,8 @@
       if(x==='GND'&&y==='GND') return ['ok','共地']
       if(power(x)&&power(y)){
         if(x===y) return ['bad',x==='OUT'?'电源输出相接':'缺少电源输出']
+        const v=nominal(p.net), w=nominal(q.net)
+        if(v!==null&&w!==null&&v!==w) return ['wait','电源网络标称电压不同']
         return ['ok','供电方向匹配']
       }
       return ['bad','供电或地线接入信号']

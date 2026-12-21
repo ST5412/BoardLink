@@ -71,6 +71,25 @@ test('自动识别不越权确认，导入时留待用户判断',()=>{
   assert.ok(a.pins.every(p=>p.role==='?'))
   assert.equal(C.check({...good(),a}).status,'wait')
 })
+test('电源输出相接、电压名称不一致时均不自动改线',()=>{
+  const s=good()
+  s.b.pins[0].role='OUT'
+  assert.equal(C.check(s).rows[0].text,'电源输出相接')
+  s.b.pins[0].role='IN';s.b.pins[0].net='5V'
+  assert.equal(C.check(s).status,'wait');assert.equal(C.propose(s),null)
+  s.b.pins[0].net='3.3V'
+  assert.equal(C.check(s).status,'ok')
+})
+test('多个串口和单端无芯片连接不授予通过',()=>{
+  const s=good()
+  s.a.pins.push({role:'TX',label:'TX2',net:'TX2',id:'7',trace:['U1.6']})
+  s.map.push('');s.locks.push(false)
+  assert.equal(C.propose(s),null)
+  s.a.pins[4].role='SKIP'
+  assert.equal(C.check(s).status,'ok')
+  s.b.pins[2].trace=[]
+  assert.equal(C.check(s).status,'wait')
+})
 test('pins 数组、字典、非数字针号、无名网络',()=>{
   const graph=C.parse({components:[{designator:'J8',pins:[{number:'A2',net:'IO'},{number:'A1',net:''}]},{designator:'U1',pins:{7:{name:'TXD',net:'IO'}}}]})
   const p=C.connector(graph,'J8','A').pins

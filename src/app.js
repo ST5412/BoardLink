@@ -57,6 +57,7 @@ function resultPanel(r){
     ${faults.map(row=>btn('focus',`<b>${E(row.text)}</b><small>${endpoint(s.a,row.p)}　↔　${endpoint(s.b,row.q)}</small>`,'fault '+row.level+(selected===row.i?' current':''),`data-i="${row.i}"`)).join('')}
     ${cur?`<div class="evidence"><div class="between"><b>同网端点</b>${btn('deselect','收起','plain')}</div>${evidence(s.a,cur.p)}${evidence(s.b,cur.q)}</div>`:''}
     ${!cur&&r.status==='ok'?`<p class="okdesc">两条串口信号均为 TX → RX。点击图中的任意连线，查看针号、网络和芯片引脚。</p>`:''}
+    ${!preview&&s.before?`<p class="okdesc">已应用改线，报告中保留变更前后的针号。</p>`:''}
     </div>
     ${map?`<div class="fix"><b>${preview?'预览线序':'改线建议'}</b> <span> · 保留电源与地线</span>
       ${map.map((v,i)=>v===s.map[i]?'':`<div>${E(refPin(s.a,s.a.pins[i]))}　${E(s.map[i]?s.b.ref+'.'+s.map[i]:'未接')} <span>→</span> <b>${E(s.b.ref+'.'+v)}</b></div>`).join('')}
@@ -74,7 +75,7 @@ function connectionRows(r){
     return `<tr class="${selected===i?'selected':''}"><td><b>${E(refPin(s.a,p))}</b>　${tag(p)}</td><td>${what(p)}</td>
     <td><select data-pin="${i}" aria-label="${E(refPin(s.a,p))} 对侧针号" ${fixed?'disabled':''}>${list.join('')}</select></td>
     <td>${q?what(q):'—'}</td><td>${flag(level,row.text)}</td>
-    <td><label class="lock" title="锁定后禁止更改本行，电源地线始终禁止自动改动"><input type="checkbox" data-lock="${i}" ${preview?'disabled':''} ${s.locks[i]?'checked':''}>${hard?'仅手调':'锁定'}</label></td>
+    <td><label class="lock" title="勾选后禁止更改本行，自动配线始终保留电源与地线"><input type="checkbox" data-lock="${i}" ${preview?'disabled':''} ${s.locks[i]?'checked':''}>${hard?'锁定供电':'锁定'}</label></td>
     <td>${btn('focus','路径','plain',`data-i="${i}"`)}</td></tr>`
   }).join('')
 }
@@ -116,6 +117,9 @@ function modal(title,body){
   $('modal').innerHTML=`<div class="between mtop"><h2 id="modtitle">${E(title)}</h2>${btn('close','×','x','aria-label="关闭"')}</div><div class="modalbody">${body}</div>`
   if(!$('modal').open)$('modal').showModal()
 }
+$('modal').addEventListener('close',()=>{
+  if(!$('modal').open){$('modal').replaceChildren();draft=null}
+})
 function editBoard(k,graph=null,file=''){
   draft={k,graph,file,board:copy(s[k])}
   if(graph){
@@ -161,9 +165,10 @@ function save(name,text,type){
 }
 function report(){
   const current=state(),r=C.check(current)
+  const before=preview?s.map:s.before||s.map
   const comparison=baseline?C.reuse(baseline,s.a,s.b):null
   const ref=comparison?`<h2>旧线束判定 · ${oldVerdict(comparison.verdict)}</h2><p>${E(baseline.a.title)} ↔ ${E(baseline.b.title)}　${E(baseline.a.pins.map((p,i)=>p.id+'→'+(baseline.map[i]||'空')).join('，'))}</p>${diffTable(comparison)}`:''
-  const pathRows=r.rows.map(row=>`<tr><td>${evidence(s.a,row.p)}</td><td>${E(s.map[row.i]||'空')} → ${E(row.dest||'空')}${row.locked?'（固定）':''}</td><td>${evidence(s.b,row.q)}</td><td>${E(row.text)}</td></tr>`).join('')
+  const pathRows=r.rows.map(row=>`<tr><td>${evidence(s.a,row.p)}</td><td>${E(before[row.i]||'空')} → ${E(row.dest||'空')}${row.locked?'（固定）':''}</td><td>${evidence(s.b,row.q)}</td><td>${E(row.text)}</td></tr>`).join('')
   const status=preview?'模拟改线预览':'当前方案'
   const label=b=>`${E(b.title+' · '+b.ref)}${b.synthetic?'（测试板）':''}`
   const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>BoardLink | ${status}</title>
@@ -173,7 +178,7 @@ function report(){
   <header><b>A　${label(s.a)}</b><b>B　${label(s.b)}</b></header>
   ${r.rows.length<=16&&s.b.pins.length<=16?wiring(current,r,-1,true):'<p>多针接线以完整的逐针表为准。</p>'}
   ${r.issues.map(i=>`<p>${E(i.text)}</p>`).join('')}
-  <table><thead><tr><th>A 端路径</th><th>B 端针号 · 当前 → 报告</th><th>B 端路径</th><th>结论</th></tr></thead><tbody>${pathRows}</tbody></table>
+  <table><thead><tr><th>A 端路径</th><th>B 端针号 · 原线序 → 报告</th><th>B 端路径</th><th>结论</th></tr></thead><tbody>${pathRows}</tbody></table>
   ${ref}<p>检查范围为已确认的单组共地 UART。端点列表最多显示前 12 项。仅检查连线关系，需另行验证电压、供电能力、插接方向及实物通信。图中针序为逻辑编号。</p></body></html>`
   save('BoardLink-'+status+'.html',html,'text/html;charset=utf-8')
 }
@@ -227,7 +232,7 @@ function act(action,b){
     case 'apply':{
       const next=preview
       if(!next||C.check({...s,map:next}).status!=='ok')return
-      record();s.map=next;selected=-1;notify('已应用线序，可撤销。原工程保持不变。');break
+      record();s.before=s.map.slice();s.map=next;selected=-1;notify('已应用线序，可撤销。原工程保持不变。');break
     }
     case 'save':save('BoardLink.bl.json',JSON.stringify({format:'BoardLink/1',s,baseline},null,2),'application/json')
       dirty=false;return notify(preview?'已保存预览前的原方案':'已生成本地方案')
@@ -241,7 +246,7 @@ function act(action,b){
         if(action==='reverse')return usable[usable.length-1-active.indexOf(p)]?.id||''
         return usable.find(q=>q.id===p.id)?.id||''
       })
-      record();s.map=map;selected=-1;break
+      record();delete s.before;s.map=map;selected=-1;break
     }
     case 'compare':view='compare';break
     case 'pins':view='pins';break
@@ -283,7 +288,7 @@ document.addEventListener('change',e=>{
     if(d.pin!==undefined||d.lock!==undefined){
       const sc=document.querySelector('.scroll').scrollLeft
       record();selected=-1
-      if(d.pin!==undefined)s.map[+d.pin]=el.value
+      if(d.pin!==undefined){delete s.before;s.map[+d.pin]=el.value}
       else s.locks[+d.lock]=el.checked
       render();document.querySelector('.scroll').scrollLeft=sc
     }

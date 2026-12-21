@@ -18,6 +18,8 @@ try {
     $snap = & (Join-Path $PSScriptRoot 'export.ps1') -Side $side -SessionId $ownId
     Write-Output $entry
     Write-Output $snap
+    node (Join-Path $PSScriptRoot 'check-fixture.cjs') $Board $snap
+    if ($LASTEXITCODE -ne 0) { throw 'Endpoint mismatch' }
 } finally {
     $closed = lceda-pro.exe session close --session $ownId --destroy | Out-String | ConvertFrom-Json
     if ($closed.value.status -ne 'closed') { Write-Warning 'Check test session status.' }
