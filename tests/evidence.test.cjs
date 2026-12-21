@@ -7,7 +7,7 @@ const C=require('../src/core')
 const make=require('../src/demo')
 const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'../examples',name),'utf8'))
 const data={controller:read('controller.enet'),display:read('display.enet'),
-  mini:read('sparkfun/mini.json'),ftdi:read('sparkfun/ftdi.json')}
+  mini:read('sparkfun/mini.enet'),ftdi:read('sparkfun/ftdi.enet')}
 const demo=k=>make(C,data,k)
 const normal=()=>demo('normal').s
 const original=['','5','4','','','1'], crossed=['','4','5','','','1']
@@ -112,14 +112,25 @@ test('单个 GPIO 需要人工填写对应方向的复用依据，不能跨方�
 test('自制板、导入板和公开样例混用时不能通过或自动改线',()=>{
   const s=normal()
   assert.equal(C.connector(C.parse(data.controller),'J1','改名').synthetic,true)
-  s.a.synthetic=false
+  s.a.synthetic=false;s.a.model='User A'
   assert.equal(C.check(s).status,'wait')
   assert.equal(C.propose({...s,map:['1','3','2','4']}),null)
-  s.b.synthetic=false
+  s.b.synthetic=false;s.b.model='User B'
   assert.equal(C.check(s).status,'ok')
   assert.equal(C.reuse(normal(),s.a,s.b).verdict,'wait')
   s.a.source='public'
   assert.equal(C.check(s).status,'wait')
+})
+test('两份专业版 CLI 导出与原始工程摘录的全部 59 个焊盘逐一相符',()=>{
+  function rows(raw){
+    return C.parse(raw).comps.flatMap(c=>c.pins.map(p=>[c.ref,p.id,p.net,p.label])).sort()
+  }
+  for(const k of ['mini','ftdi']){
+    const expected=read('sparkfun/'+k+'.json')
+    assert.deepEqual(rows(data[k]),rows(expected))
+    assert.equal(rows(data[k]).length,k==='mini'?38:21)
+    for(const raw of [data[k],expected])assert.equal(C.origin(C.connector(C.parse(raw),'JP1',k)),'excerpt')
+  }
 })
 test('旧版只存路径文字的方案可打开，电阻、缺失端点及旧提示不可当作通过',()=>{
   const s=normal()

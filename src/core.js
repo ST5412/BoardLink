@@ -47,7 +47,8 @@
     need(comps.length,'没有可读取的引脚，请检查网表导出选项')
     comps.sort((a,b)=>Number(b.likely)-Number(a.likely)||natural(a.ref,b.ref))
     const synthetic=comps.some(c=>c.name==='BL_Header')&&comps.some(c=>c.name==='BL_UART')
-    return {comps,nets,synthetic}
+    const excerpt=['mini','ftdi'].includes(data.sparkfun)||comps.some(c=>/^BL_(mini|ftdi)_JP1$/.test(c.name))
+    return {comps,nets,synthetic,excerpt}
   }
   function guess(s){
     s=s.toUpperCase()
@@ -90,7 +91,8 @@
     return {kind:'chip',direction,ready:true,reason:'已到芯片'}
   }
   function origin(b){
-    if(b.synthetic)return 'test'
+    if(b.synthetic||b.model==='BL_Header')return 'test'
+    if(b.source==='excerpt')return 'excerpt'
     if(b.source==='public'||b.source==='simulation')return 'public'
     return 'import'
   }
@@ -108,12 +110,12 @@
       p.hint=path.ready?path.direction:guess(pin.net)==='GND'?'GND':'?'
       return p
     })
-    return {title:str(title),ref,pins,model:c.name,source:'import',synthetic:!!graph.synthetic}
+    return {title:str(title),ref,pins,model:c.name,source:graph.excerpt?'excerpt':'import',synthetic:!!graph.synthetic}
   }
   function validateBoard(b){
     need(b&&str(b.title)&&str(b.ref)&&Array.isArray(b.pins)&&b.pins.length>0&&b.pins.length<=128,'无效的板卡配置')
     need(b.synthetic===undefined||typeof b.synthetic==='boolean','测试板标记无效')
-    need(b.source===undefined||['import','public','simulation'].includes(b.source),'板卡来源无效')
+    need(b.source===undefined||['import','public','simulation','excerpt'].includes(b.source),'板卡来源无效')
     const seen=new Set()
     for(const p of b.pins){
       need(typeof p.id==='string'&&str(p.id)&&!seen.has(p.id),'针号重复或缺失')

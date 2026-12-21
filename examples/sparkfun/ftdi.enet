@@ -1,0 +1,453 @@
+{
+  "version": "2.0.0",
+  "components": {
+    "gge1": {
+      "props": {
+        "Unique ID": "gge1",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "45f688eb97d31d14",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "7faf221d52e76f94",
+        "Designator": "U1",
+        "Name": "FT232RL",
+        "Group ID": "",
+        "Channel ID": "$1I1",
+        "Reuse Block": "",
+        "DeviceName": "BL_ftdi_U1",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "TXD",
+          "number": "1",
+          "net": "TXO",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "DTR",
+          "number": "2",
+          "net": "DTR",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        },
+        "4": {
+          "name": "VCCIO",
+          "number": "4",
+          "net": "POWER",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
+        },
+        "5": {
+          "name": "RXD",
+          "number": "5",
+          "net": "RXI",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "5"
+          }
+        },
+        "7": {
+          "name": "GND7",
+          "number": "7",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "7"
+          }
+        },
+        "11": {
+          "name": "CTS",
+          "number": "11",
+          "net": "CTS",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "11"
+          }
+        },
+        "18": {
+          "name": "GND18",
+          "number": "18",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "18"
+          }
+        },
+        "21": {
+          "name": "GND21",
+          "number": "21",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "21"
+          }
+        },
+        "25": {
+          "name": "AGND",
+          "number": "25",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "25"
+          }
+        },
+        "26": {
+          "name": "TEST",
+          "number": "26",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "26"
+          }
+        }
+      }
+    },
+    "gge2": {
+      "props": {
+        "Unique ID": "gge2",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "5799d8cd9ca81fd0",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "fec2737f3f33a512",
+        "Designator": "JP1",
+        "Name": "M06",
+        "Group ID": "",
+        "Channel ID": "$1I2",
+        "Reuse Block": "",
+        "DeviceName": "BL_ftdi_JP1",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "CTS",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        },
+        "3": {
+          "name": "3",
+          "number": "3",
+          "net": "POWER",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "3"
+          }
+        },
+        "4": {
+          "name": "4",
+          "number": "4",
+          "net": "TXO",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
+        },
+        "5": {
+          "name": "5",
+          "number": "5",
+          "net": "RXI",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "5"
+          }
+        },
+        "6": {
+          "name": "6",
+          "number": "6",
+          "net": "DTR",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "6"
+          }
+        }
+      }
+    },
+    "gge3": {
+      "props": {
+        "Unique ID": "gge3",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "30cb1b6b415de6e2",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "3947cb15b468a19c",
+        "Designator": "C1",
+        "Name": "0.1uF",
+        "Group ID": "",
+        "Channel ID": "$1I3",
+        "Reuse Block": "",
+        "DeviceName": "BL_ftdi_C1",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge4": {
+      "props": {
+        "Unique ID": "gge4",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "960c9b14e859f510",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "c68ac29cd1aac928",
+        "Designator": "C2",
+        "Name": "0.1uF",
+        "Group ID": "",
+        "Channel ID": "$1I4",
+        "Reuse Block": "",
+        "DeviceName": "BL_ftdi_C2",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge5": {
+      "props": {
+        "Unique ID": "gge5",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "71e6893f01aaeb96",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "9b03cd450967f5d3",
+        "Designator": "C5",
+        "Name": "10uF",
+        "Group ID": "",
+        "Channel ID": "$1I5",
+        "Reuse Block": "",
+        "DeviceName": "BL_ftdi_C5",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "C": {
+          "name": "-",
+          "number": "C",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "C"
+          }
+        }
+      }
+    },
+    "gge6": {
+      "props": {
+        "Unique ID": "gge6",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "1a3c1bc317f6bf87",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "0891d9b651d33697",
+        "Designator": "SJ2",
+        "Name": "SOLDERJUMPER_2WAY",
+        "Group ID": "",
+        "Channel ID": "$1I6",
+        "Reuse Block": "",
+        "DeviceName": "BL_ftdi_SJ2",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "POWER",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge7": {
+      "props": {
+        "Unique ID": "gge7",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "0ff9177aabd685cf",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "a7613bd7c8a62d1c",
+        "Designator": "X2",
+        "Name": "USB",
+        "Group ID": "",
+        "Channel ID": "$1I7",
+        "Reuse Block": "",
+        "DeviceName": "BL_ftdi_X2",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "GND": {
+          "name": "GND",
+          "number": "GND",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "GND"
+          }
+        }
+      }
+    }
+  },
+  "designRule": {
+    "trackPhysics": {
+      "copperThickness1oz": {
+        "name": "copperThickness1oz",
+        "isDefault": true,
+        "unit": "mm",
+        "strokeValue": {
+          "common": {
+            "min": 0.127,
+            "max": 2.54,
+            "default": 0.254
+          }
+        }
+      },
+      "copperThickness2oz": {
+        "name": "copperThickness2oz",
+        "isDefault": false,
+        "unit": "mm",
+        "strokeValue": {
+          "common": {
+            "min": 0.203,
+            "max": 2.54,
+            "default": 0.254
+          }
+        }
+      }
+    },
+    "netRule": {
+      "TXO": {
+        "net": "TXO",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DTR": {
+        "net": "DTR",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "POWER": {
+        "net": "POWER",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "RXI": {
+        "net": "RXI",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "GND": {
+        "net": "GND",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "CTS": {
+        "net": "CTS",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      }
+    }
+  },
+  "differentialPair": {},
+  "netClass": {},
+  "equalLengthNetGroup": {},
+  "differentialPairGroups": {}
+}

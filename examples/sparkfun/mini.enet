@@ -1,0 +1,905 @@
+{
+  "version": "2.0.0",
+  "components": {
+    "gge1": {
+      "props": {
+        "Unique ID": "gge1",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "89e9b735fcef1e56",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "590f71f53ebf31e9",
+        "Designator": "U1",
+        "Name": "ATMEGA328",
+        "Group ID": "",
+        "Channel ID": "$1I1",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_U1",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "3": {
+          "name": "GND@1",
+          "number": "3",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "3"
+          }
+        },
+        "4": {
+          "name": "VCC@1",
+          "number": "4",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
+        },
+        "5": {
+          "name": "AGND",
+          "number": "5",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "5"
+          }
+        },
+        "6": {
+          "name": "VCC@2",
+          "number": "6",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "6"
+          }
+        },
+        "18": {
+          "name": "AVCC",
+          "number": "18",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "18"
+          }
+        },
+        "21": {
+          "name": "GND@2",
+          "number": "21",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "21"
+          }
+        },
+        "30": {
+          "name": "PD0(RXD)",
+          "number": "30",
+          "net": "RXI",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "30"
+          }
+        },
+        "31": {
+          "name": "PD1(TXD)",
+          "number": "31",
+          "net": "TXO",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "31"
+          }
+        }
+      }
+    },
+    "gge2": {
+      "props": {
+        "Unique ID": "gge2",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "f9bdc8d41b173581",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "d3a5669a493e7e45",
+        "Designator": "JP1",
+        "Name": "FTDI Basic",
+        "Group ID": "",
+        "Channel ID": "$1I2",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_JP1",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "DTR",
+          "number": "1",
+          "net": "DTR",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "RXI",
+          "number": "2",
+          "net": "TXO",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        },
+        "3": {
+          "name": "TXO",
+          "number": "3",
+          "net": "RXI",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "3"
+          }
+        },
+        "4": {
+          "name": "VCC",
+          "number": "4",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
+        },
+        "5": {
+          "name": "CTS",
+          "number": "5",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "5"
+          }
+        },
+        "6": {
+          "name": "GND",
+          "number": "6",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "6"
+          }
+        }
+      }
+    },
+    "gge3": {
+      "props": {
+        "Unique ID": "gge3",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "a3cc7934a3c79cd8",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "49c39723d6aa10f8",
+        "Designator": "JP7",
+        "Name": "M12",
+        "Group ID": "",
+        "Channel ID": "$1I3",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_JP7",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "9": {
+          "name": "9",
+          "number": "9",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "9"
+          }
+        },
+        "11": {
+          "name": "11",
+          "number": "11",
+          "net": "RXI",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "11"
+          }
+        },
+        "12": {
+          "name": "12",
+          "number": "12",
+          "net": "TXO",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "12"
+          }
+        }
+      }
+    },
+    "gge4": {
+      "props": {
+        "Unique ID": "gge4",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "1c3839f4e517647e",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "64c66fc188942f02",
+        "Designator": "C10",
+        "Name": "0.1uF",
+        "Group ID": "",
+        "Channel ID": "$1I4",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_C10",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge5": {
+      "props": {
+        "Unique ID": "gge5",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "994995389898339e",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "bc17195acabb1c29",
+        "Designator": "C13",
+        "Name": "10uF",
+        "Group ID": "",
+        "Channel ID": "$1I5",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_C13",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "A": {
+          "name": "+",
+          "number": "A",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "A"
+          }
+        },
+        "C": {
+          "name": "-",
+          "number": "C",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "C"
+          }
+        }
+      }
+    },
+    "gge6": {
+      "props": {
+        "Unique ID": "gge6",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "4ec503623a7143a9",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "21dd47ea509a2b18",
+        "Designator": "C3",
+        "Name": "0.1uF",
+        "Group ID": "",
+        "Channel ID": "$1I6",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_C3",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge7": {
+      "props": {
+        "Unique ID": "gge7",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "21d76593688cdeab",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "c533030e12d22616",
+        "Designator": "JP6",
+        "Name": "M12",
+        "Group ID": "",
+        "Channel ID": "$1I7",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_JP6",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        },
+        "4": {
+          "name": "4",
+          "number": "4",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "4"
+          }
+        }
+      }
+    },
+    "gge8": {
+      "props": {
+        "Unique ID": "gge8",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "56c254f4ca2e8ff2",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "000dc942f55a0013",
+        "Designator": "S1",
+        "Name": "Reset",
+        "Group ID": "",
+        "Channel ID": "$1I8",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_S1",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        },
+        "2": {
+          "name": "1",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge9": {
+      "props": {
+        "Unique ID": "gge9",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "bc8a6a7b9698c724",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "6d08e7287866f33e",
+        "Designator": "C1",
+        "Name": "0.1uF",
+        "Group ID": "",
+        "Channel ID": "$1I9",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_C1",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        }
+      }
+    },
+    "gge10": {
+      "props": {
+        "Unique ID": "gge10",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "3bbf079c0497523e",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "d35b54edadec5da0",
+        "Designator": "C19",
+        "Name": "10uF",
+        "Group ID": "",
+        "Channel ID": "$1I10",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_C19",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "C": {
+          "name": "-",
+          "number": "C",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "C"
+          }
+        }
+      }
+    },
+    "gge11": {
+      "props": {
+        "Unique ID": "gge11",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "461686645f71e4c4",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "c1fe7f3e563d6859",
+        "Designator": "C2",
+        "Name": "0.1uF",
+        "Group ID": "",
+        "Channel ID": "$1I11",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_C2",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "DTR",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge12": {
+      "props": {
+        "Unique ID": "gge12",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "b0cfba3e4d1de66e",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "770cdaa223c56948",
+        "Designator": "D3",
+        "Name": "Green",
+        "Group ID": "",
+        "Channel ID": "$1I12",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_D3",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "C": {
+          "name": "C",
+          "number": "C",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "C"
+          }
+        }
+      }
+    },
+    "gge13": {
+      "props": {
+        "Unique ID": "gge13",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "c12f0b188c949b1c",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "58f1631ef7445e31",
+        "Designator": "Q1",
+        "Name": "8/16/20MHz",
+        "Group ID": "",
+        "Channel ID": "$1I13",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_Q1",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge14": {
+      "props": {
+        "Unique ID": "gge14",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "d4a5c7878939454d",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "e4b98b419f687bab",
+        "Designator": "R1",
+        "Name": "RESISTOR",
+        "Group ID": "",
+        "Channel ID": "$1I14",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_R1",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge15": {
+      "props": {
+        "Unique ID": "gge15",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "c9354274954cee7d",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "311037c6c347430f",
+        "Designator": "R11",
+        "Name": "10K",
+        "Group ID": "",
+        "Channel ID": "$1I15",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_R11",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "1": {
+          "name": "1",
+          "number": "1",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "1"
+          }
+        }
+      }
+    },
+    "gge16": {
+      "props": {
+        "Unique ID": "gge16",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "a379f7b79e6ff967",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "3c8002ac3809b3f9",
+        "Designator": "R2",
+        "Name": "10K",
+        "Group ID": "",
+        "Channel ID": "$1I16",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_R2",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge17": {
+      "props": {
+        "Unique ID": "gge17",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "5d21d9f8871f1659",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "5601176051ac7bbf",
+        "Designator": "R3",
+        "Name": "RESISTOR",
+        "Group ID": "",
+        "Channel ID": "$1I17",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_R3",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge18": {
+      "props": {
+        "Unique ID": "gge18",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "7db963583a4b3f31",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "001272c0918d84ce",
+        "Designator": "SJ1",
+        "Name": "SOLDERJUMPER",
+        "Group ID": "",
+        "Channel ID": "$1I18",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_SJ1",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "2",
+          "number": "2",
+          "net": "VCC",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    },
+    "gge19": {
+      "props": {
+        "Unique ID": "gge19",
+        "Add into BOM": "yes",
+        "Convert to PCB": "yes",
+        "Device": "02e57696b550d309",
+        "Footprint": "",
+        "PCB Layer": "Default",
+        "Symbol": "62d7b628efa88b18",
+        "Designator": "U2",
+        "Name": "MIC5205",
+        "Group ID": "",
+        "Channel ID": "$1I19",
+        "Reuse Block": "",
+        "DeviceName": "BL_mini_U2",
+        "FootprintName": ""
+      },
+      "altLibs": {
+        "devices": [],
+        "footprints": []
+      },
+      "pinInfoMap": {
+        "2": {
+          "name": "GND",
+          "number": "2",
+          "net": "GND",
+          "pinClass": "",
+          "pinDifferentialPairClass": "",
+          "props": {
+            "Pin Number": "2"
+          }
+        }
+      }
+    }
+  },
+  "designRule": {
+    "trackPhysics": {
+      "copperThickness1oz": {
+        "name": "copperThickness1oz",
+        "isDefault": true,
+        "unit": "mm",
+        "strokeValue": {
+          "common": {
+            "min": 0.127,
+            "max": 2.54,
+            "default": 0.254
+          }
+        }
+      },
+      "copperThickness2oz": {
+        "name": "copperThickness2oz",
+        "isDefault": false,
+        "unit": "mm",
+        "strokeValue": {
+          "common": {
+            "min": 0.203,
+            "max": 2.54,
+            "default": 0.254
+          }
+        }
+      }
+    },
+    "netRule": {
+      "GND": {
+        "net": "GND",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "VCC": {
+        "net": "VCC",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "RXI": {
+        "net": "RXI",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "TXO": {
+        "net": "TXO",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      },
+      "DTR": {
+        "net": "DTR",
+        "ruleMap": {
+          "TrackPhysics": ""
+        }
+      }
+    }
+  },
+  "differentialPair": {},
+  "netClass": {},
+  "equalLengthNetGroup": {},
+  "differentialPairGroups": {}
+}

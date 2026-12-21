@@ -15,7 +15,8 @@
     if(kind==='public-revision'){
       baseline=JSON.parse(JSON.stringify(s))
       const revision=JSON.parse(JSON.stringify(data.ftdi))
-      const pins=revision.components.JP1.pins
+      const jp=Object.values(revision.components).find(c=>c.props?.Designator==='JP1')||revision.components.JP1
+      const pins=jp.pinInfoMap||jp.pins
       ;[pins[4].net,pins[5].net]=[pins[5].net,pins[4].net]
       s.b=core.connector(core.parse(revision),'JP1','FTDI Basic · 模拟改版')
       s.b.source='simulation'
