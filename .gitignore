@@ -1,4 +1,5 @@
 work/
+release/
 node_modules/
 *.local.*
 *.log

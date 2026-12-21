@@ -1,0 +1,41 @@
+{
+  "name": "Controller-A1",
+  "content": "BoardLink UART interface test",
+  "archive": false,
+  "format": "folder",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "profile": {
+    "boards": {
+      "1f64a79d3b26caf3": {
+        "uuid": "1f64a79d3b26caf3",
+        "title": "Main",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "88bae6fe1dc9e40e": {
+        "uuid": "88bae6fe1dc9e40e",
+        "name": "UART",
+        "board": "1f64a79d3b26caf3",
+        "version": "1797835204474",
+        "source": "",
+        "updateTime": 1797835204474
+      }
+    },
+    "sheets": {
+      "c346d6d9d994f930": {
+        "uuid": "c346d6d9d994f930",
+        "title": "Pins",
+        "schematic_uuid": "88bae6fe1dc9e40e",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797835204474",
+        "updateTime": 1797835204474
+      }
+    },
+    "pcbs": {},
+    "panels": {}
+  }
+}

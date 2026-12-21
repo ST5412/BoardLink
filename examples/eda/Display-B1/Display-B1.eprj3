@@ -1,0 +1,41 @@
+{
+  "name": "Display-B1",
+  "content": "BoardLink UART interface test",
+  "archive": false,
+  "format": "folder",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "profile": {
+    "boards": {
+      "5a3a6111bf200ec7": {
+        "uuid": "5a3a6111bf200ec7",
+        "title": "Main",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "39036e7c4cdeff63": {
+        "uuid": "39036e7c4cdeff63",
+        "name": "UART",
+        "board": "5a3a6111bf200ec7",
+        "version": "1797835204527",
+        "source": "",
+        "updateTime": 1797835204527
+      }
+    },
+    "sheets": {
+      "949eb91fa55a1106": {
+        "uuid": "949eb91fa55a1106",
+        "title": "Pins",
+        "schematic_uuid": "39036e7c4cdeff63",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797835204527",
+        "updateTime": 1797835204527
+      }
+    },
+    "pcbs": {},
+    "panels": {}
+  }
+}
