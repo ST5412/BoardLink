@@ -223,7 +223,7 @@ function report(){
   <h1>${status}　·　${levels[r.status]}　/　${r.bad} 项冲突　${r.wait} 项待确认</h1>
   <header><b>A　${label(s.a)}</b><b>B　${label(s.b)}</b></header>
   ${r.rows.length<=16&&s.b.pins.length<=16?wiring(current,r,-1,true):'<p>多针接线以完整的逐针表为准。</p>'}
-  ${r.issues.map(i=>`<p>${E(i.text)}</p>`).join('')}
+${r.issues.map(i=>`<p>${E(i.text)}</p>`).join('')}
   <table><thead><tr><th>A 端路径</th><th>B 端针号 · 原线序 → 报告</th><th>B 端路径</th><th>结论</th></tr></thead><tbody>${pathRows}</tbody></table>${omit}
   ${ref}${[s.a,s.b].some(b=>['excerpt','public'].includes(C.origin(b)))?'<p>SparkFun JP1 网络摘录 · Pro Mini 328 (bcf8de4) · Team Arduino、Nathan Seidle、Pete Lewis · CC BY-SA 3.0。FTDI Basic 3.3V (7f19f16) · SparkFun Electronics · CC BY-SA 4.0。来源见 examples/sparkfun/README.md，模拟改版仅用于复查。</p>':''}<p>检查范围为已确认的单组共地 UART。路径按 U、IC 位号和芯片引脚名判断，不跨串联器件。端点列表最多显示前 12 项。仅检查连线关系，需另行验证电压、供电能力、插接方向及实物通信。图中针序为逻辑编号。</p></body></html>`
   save('BoardLink-'+status+'.html',html,'text/html;charset=utf-8')
