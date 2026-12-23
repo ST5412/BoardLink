@@ -36,9 +36,7 @@ test('只认可明确的串口名，保留有同向网名佐证的 PD1(TXD)',()=
 })
 function session(){
   const a=from(micro)
-  const b=C.connector(C.parse({components:{
-    J5:{pins:{1:'GND',2:'RX',3:'TX'}},U9:{pins:{2:{net:'RX',name:'RXD'},3:{net:'TX',name:'TXD'}}}
-  }}),'J5','测试对端')
+  const b=C.connector(C.parse(require('../examples/direction/uart-peer.json')),'J5','测试对端')
   for(const [board,roles] of [[a,['GND','TX','RX']],[b,['GND','RX','TX']]]){
     board.pins.forEach((p,i)=>C.chooseRole(board,p,roles[i]))
   }
@@ -196,4 +194,19 @@ test('手填说明不能越过模糊的多芯片、非串口专用端点或断�
   const s=session()
   at(s.a,17).trace=[]
   assert.equal(C.propose(s),null)
+})
+test('可打开的 MicroMod 样例保留两处待核实，只有按实核对后才允许预览',()=>{
+  const saved=require('../examples/direction/micromod-conflict.bl.json')
+  const s=C.restore(structuredClone(saved.s))
+  assert.equal(saved.format,'BoardLink/1')
+  const r=C.check(s)
+  assert.deepEqual([r.bad,r.wait,r.referenceConflicts],[0,2,2])
+  assert.equal(C.propose(s),null)
+  for(const p of s.a.pins.slice(1)){
+    assert.deepEqual(p.references,micro.references[p.id])
+    C.setReference(s.a,p,'firmware',p.references.sheet)
+  }
+  assert.equal(C.propose(s),null)
+  for(const p of s.a.pins.slice(1))C.confirm(s.a,p,'模拟已核实方向，仅用于测试')
+  assert.deepEqual(C.propose(s),['1','2','3'])
 })

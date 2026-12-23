@@ -462,13 +462,16 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
     for(const q of b.pins)if(q.role!=='SKIP'&&!map.includes(q.id)) add(q.role==='?'?'wait':'bad','B 板 '+b.ref+'.'+q.id+' '+roles[q.role]+' 未连接')
     // A missing or duplicate wire has its own fault. Don't lose a separate
     // direction conflict on an endpoint that never reached pair().
+    let referenceConflicts=0
     for(const [side,board] of [['A',a],['B',b]])for(const p of board.pins){
-      if(p.role==='SKIP'||reported.has(p)||!p.references||!pathInfo(p).conflict)continue
+      if(p.role==='SKIP'||!p.references||!pathInfo(p).conflict)continue
+      referenceConflicts++
+      if(reported.has(p))continue
       add('wait',side+' 板 '+board.ref+'.'+p.id+' 资料冲突 · '+evidence(p).join('，'))
     }
     const bad=rows.filter(r=>r.level==='bad').length+issues.filter(t=>t.level==='bad').length
     const wait=rows.filter(r=>r.level==='wait').length+issues.filter(t=>t.level==='wait').length
-    return {rows,issues,bad,wait,status:bad?'bad':wait?'wait':'ok'}
+    return {rows,issues,bad,wait,referenceConflicts,status:bad?'bad':wait?'wait':'ok'}
   }
   // A confirmed full-duplex UART has exactly one TX and one RX per side.
   // Each has one valid peer, hence every changed endpoint is necessary.
@@ -715,11 +718,14 @@ function evidence(b,p){
   if(!p)return '线束未接至有效针脚'
   return `<div class="trace"><b>${endpoint(b,p)}</b><span>标识 ${E(p.label||'—')}　网络 ${E(p.net||'空')}</span><span class="mono">${p.trace.length?p.trace.map(E).join(' · '):'未找到同网器件'}${p.extra?' 等另 '+E(p.extra)+' 个端点':''}</span>${facts(p)}${pathLabel(p)}</div>`
 }
+function referenceWarning(r){
+  return r.referenceConflicts? `${r.referenceConflicts} 个针脚的方向资料不一致。请核对实际板包与引脚用途，暂不建议换线。`:''
+}
 function resultPanel(r){
   const cur=r.rows[selected],map=C.propose(s)
   const faults=r.rows.filter(x=>['bad','wait'].includes(x.level))
   const title=r.bad?`${r.bad} 项冲突${r.wait?' · '+r.wait+' 项待确认':''}`:r.wait?`${r.wait} 项待确认`:'接线检查通过'
-  const desc=preview?'本次预览未改动原线序。':r.status==='ok'?'在所选 UART 规则下未发现冲突。':map?'两端均已确认，可调整信号线。':r.wait?'待核实的路径不会自动改线。':'请按针号核对连接及引脚用途。'
+  const desc=referenceWarning(r)||(preview?'本次预览未改动原线序。':r.status==='ok'?'在所选 UART 规则下未发现冲突。':map?'两端均已确认，可调整信号线。':r.wait?'待核实的路径不会自动改线。':'请按针号核对连接及引脚用途。')
   return `<div class="panel results">
     <div class="between"><h2>${preview?'模拟复查':'检查结果'}</h2><small>实时分析</small></div>
     <div class="summary ${r.status}"><span class="mark">${r.status==='ok'?'✓':r.bad?'!':'?'}</span><div><strong>${title}</strong><small>${desc}</small></div></div>
@@ -949,7 +955,8 @@ function report(){
   const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>BoardLink | ${status}</title>
   <style>body{font:14px/1.6 "Microsoft YaHei",sans-serif;max-width:1040px;margin:3% auto;padding:15px;color:#153c48}h1{font-size:23px}h2{font-size:17px}header{display:flex;justify-content:space-between;gap:16px}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border-bottom:1px solid #bdcbd0;overflow-wrap:anywhere;text-align:left;padding:10px}.bad{color:#ae352b}.wait,.uncertain{color:#915517}.ok,.direct{color:#067260}small,span{display:block;font-size:12px}small{font-weight:600}svg{max-height:510px;width:100%}tr{break-inside:avoid}h2{break-after:avoid}th{background:#e3f2f1}@page{size:A4;margin:12mm}@media print{body{margin:0;padding:0;font-size:11px}small,span{font-size:10px}svg{max-height:295px}*{print-color-adjust:exact}}</style>
   <body><header><b>BoardLink 0.1.2　/　UART 双板检查</b>${E(new Date().toLocaleString())}</header>
-  <h1>${status}　·　${levels[r.status]}　/　${r.bad} 项冲突　${r.wait} 项待确认</h1>
+  <h1>${status}　·　${r.bad?r.bad+' 项冲突　':''}${r.wait?r.wait+' 项待确认':''}${r.status==='ok'?levels.ok:''}</h1>
+  ${r.referenceConflicts?`<p class="wait">${referenceWarning(r)}</p>`:''}
   <header><b>A　${label(s.a)}</b><b>B　${label(s.b)}</b></header>
   ${r.rows.length<=16&&s.b.pins.length<=16?wiring(current,r,-1,true):'<p>多针接线以完整的逐针表为准。</p>'}
 ${r.issues.map(i=>`<p>${E(i.text)}</p>`).join('')}

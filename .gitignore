@@ -4,5 +4,6 @@ node_modules/
 *.local.*
 *.log
 *.bl.json
+!examples/direction/micromod-conflict.bl.json
 .DS_Store
 Thumbs.db

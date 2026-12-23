@@ -335,13 +335,16 @@
     for(const q of b.pins)if(q.role!=='SKIP'&&!map.includes(q.id)) add(q.role==='?'?'wait':'bad','B 板 '+b.ref+'.'+q.id+' '+roles[q.role]+' 未连接')
     // A missing or duplicate wire has its own fault. Don't lose a separate
     // direction conflict on an endpoint that never reached pair().
+    let referenceConflicts=0
     for(const [side,board] of [['A',a],['B',b]])for(const p of board.pins){
-      if(p.role==='SKIP'||reported.has(p)||!p.references||!pathInfo(p).conflict)continue
+      if(p.role==='SKIP'||!p.references||!pathInfo(p).conflict)continue
+      referenceConflicts++
+      if(reported.has(p))continue
       add('wait',side+' 板 '+board.ref+'.'+p.id+' 资料冲突 · '+evidence(p).join('，'))
     }
     const bad=rows.filter(r=>r.level==='bad').length+issues.filter(t=>t.level==='bad').length
     const wait=rows.filter(r=>r.level==='wait').length+issues.filter(t=>t.level==='wait').length
-    return {rows,issues,bad,wait,status:bad?'bad':wait?'wait':'ok'}
+    return {rows,issues,bad,wait,referenceConflicts,status:bad?'bad':wait?'wait':'ok'}
   }
   // A confirmed full-duplex UART has exactly one TX and one RX per side.
   // Each has one valid peer, hence every changed endpoint is necessary.

@@ -1,0 +1,11 @@
+{
+  "title": "三线 UART 测试对端 · 人工构造",
+  "components": {
+    "J5":{"pins":{"1":"GND","2":"RX","3":"TX"}},
+    "U9":{"pins":{
+      "1":{"net":"GND","name":"GND"},
+      "2":{"net":"RX","name":"RXD"},
+      "3":{"net":"TX","name":"TXD"}
+    }}
+  }
+}

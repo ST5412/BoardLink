@@ -1,0 +1,186 @@
+{
+  "format": "BoardLink/1",
+  "s": {
+    "a": {
+      "title": "MicroMod SAMD51 · 三针摘录",
+      "ref": "J2",
+      "pins": [
+        {
+          "id": "1",
+          "label": "",
+          "net": "GND",
+          "role": "GND",
+          "contacts": [
+            {
+              "ref": "U2",
+              "id": "7",
+              "label": "GND"
+            }
+          ],
+          "trace": [
+            "U2.7 GND"
+          ],
+          "extra": 0,
+          "hint": "GND",
+          "decision": {
+            "via": "hint",
+            "ref": "J2",
+            "role": "GND",
+            "stamp": "[\"1\",\"\",\"GND\",[\"[\\\"U2\\\",\\\"7\\\",\\\"GND\\\"]\"],0]"
+          }
+        },
+        {
+          "id": "17",
+          "label": "",
+          "net": "TXO",
+          "role": "TX",
+          "contacts": [
+            {
+              "ref": "U2",
+              "id": "60",
+              "label": "PB31(SER5_0)"
+            }
+          ],
+          "trace": [
+            "U2.60 PB31(SER5_0)"
+          ],
+          "extra": 0,
+          "hint": "?",
+          "decision": {
+            "via": "manual",
+            "ref": "J2",
+            "role": "TX",
+            "stamp": "[\"17\",\"\",\"TXO\",[\"[\\\"U2\\\",\\\"60\\\",\\\"PB31(SER5_0)\\\"]\"],0]"
+          },
+          "references": {
+            "sheet": "TX",
+            "firmware": "RX"
+          }
+        },
+        {
+          "id": "19",
+          "label": "",
+          "net": "RXI",
+          "role": "RX",
+          "contacts": [
+            {
+              "ref": "U2",
+              "id": "59",
+              "label": "PB30(SER5_1)"
+            }
+          ],
+          "trace": [
+            "U2.59 PB30(SER5_1)"
+          ],
+          "extra": 0,
+          "hint": "?",
+          "decision": {
+            "via": "manual",
+            "ref": "J2",
+            "role": "RX",
+            "stamp": "[\"19\",\"\",\"RXI\",[\"[\\\"U2\\\",\\\"59\\\",\\\"PB30(SER5_1)\\\"]\"],0]"
+          },
+          "references": {
+            "sheet": "RX",
+            "firmware": "TX"
+          }
+        }
+      ],
+      "model": "",
+      "source": "import",
+      "synthetic": false
+    },
+    "b": {
+      "title": "UART 对端 · 人工构造",
+      "ref": "J5",
+      "pins": [
+        {
+          "id": "1",
+          "label": "",
+          "net": "GND",
+          "role": "GND",
+          "contacts": [
+            {
+              "ref": "U9",
+              "id": "1",
+              "label": "GND"
+            }
+          ],
+          "trace": [
+            "U9.1 GND"
+          ],
+          "extra": 0,
+          "hint": "GND",
+          "decision": {
+            "via": "hint",
+            "ref": "J5",
+            "role": "GND",
+            "stamp": "[\"1\",\"\",\"GND\",[\"[\\\"U9\\\",\\\"1\\\",\\\"GND\\\"]\"],0]"
+          }
+        },
+        {
+          "id": "2",
+          "label": "",
+          "net": "RX",
+          "role": "RX",
+          "contacts": [
+            {
+              "ref": "U9",
+              "id": "2",
+              "label": "RXD"
+            }
+          ],
+          "trace": [
+            "U9.2 RXD"
+          ],
+          "extra": 0,
+          "hint": "RX",
+          "decision": {
+            "via": "hint",
+            "ref": "J5",
+            "role": "RX",
+            "stamp": "[\"2\",\"\",\"RX\",[\"[\\\"U9\\\",\\\"2\\\",\\\"RXD\\\"]\"],0]"
+          }
+        },
+        {
+          "id": "3",
+          "label": "",
+          "net": "TX",
+          "role": "TX",
+          "contacts": [
+            {
+              "ref": "U9",
+              "id": "3",
+              "label": "TXD"
+            }
+          ],
+          "trace": [
+            "U9.3 TXD"
+          ],
+          "extra": 0,
+          "hint": "TX",
+          "decision": {
+            "via": "hint",
+            "ref": "J5",
+            "role": "TX",
+            "stamp": "[\"3\",\"\",\"TX\",[\"[\\\"U9\\\",\\\"3\\\",\\\"TXD\\\"]\"],0]"
+          }
+        }
+      ],
+      "model": "",
+      "source": "import",
+      "synthetic": false
+    },
+    "map": [
+      "1",
+      "3",
+      "2"
+    ],
+    "locks": [
+      true,
+      false,
+      false
+    ]
+  },
+  "baseline": null
+}
