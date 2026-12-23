@@ -1,0 +1,16 @@
+{
+  "title": "MicroMod SAMD51 · J2",
+  "ref": "J2",
+  "components": {
+    "J2":{"pins":{"1":"GND","17":"TXO","19":"RXI"}},
+    "U2":{"pins":{
+      "7":{"net":"GND","name":"GND"},
+      "60":{"net":"TXO","name":"PB31(SER5_0)"},
+      "59":{"net":"RXI","name":"PB30(SER5_1)"}
+    }}
+  },
+  "references": {
+    "17":{"sheet":"TX","firmware":"RX"},
+    "19":{"sheet":"RX","firmware":"TX"}
+  }
+}

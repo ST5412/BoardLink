@@ -50,13 +50,85 @@
     const excerpt=['mini','ftdi'].includes(data.sparkfun)||comps.some(c=>/^BL_(mini|ftdi)_JP1$/.test(c.name))
     return {comps,nets,synthetic,excerpt}
   }
-  function guess(s){
-    s=s.toUpperCase()
-    const hints=[]
-    if(/(^|[^A-Z])(?:U?S?ART\d*[_-]?)?TX[DO]?\d*(?![A-Z])/.test(s)) hints.push('TX')
-    if(/(^|[^A-Z])(?:U?S?ART\d*[_-]?)?RX[DI]?\d*(?![A-Z])/.test(s)) hints.push('RX')
-    if(/^(?:[AD]?GND|0V|VSS)$/.test(s)) hints.push('GND')
-    return hints.length===1?hints[0]:'?'
+  // A direction is a whole UART function, never a substring of EMAC_TX,
+  // CLK_RX, CAN_TX etc. A multiplexed GPIO needs a separate use decision.
+  function uart(label,allowShort=false){
+    const m=label.match(/^(?:(?:LPUART|USART|UART)\d*[_-]?|(U\d+)[_-]?)?(TX[DO]?|RX[DI]?)\d*$/i)
+    return m&&(!m[1]||allowShort)?m[2].slice(0,2).toUpperCase():'?'
+  }
+  function netClue(net){
+    const parts=net.split('/').filter(t=>signal(uart(t,true)))
+    return parts.length===1?{label:parts[0],direction:uart(parts[0],true)}:null
+  }
+  const ground=net=>/^(?:[AD]?GND|0V|VSS)$/i.test(net)
+  const generic=/^(?:P[A-Z]\d+|GPIO[_-]?\d+|IO\d+)(?=$|[\/_,\s.(|:-])/i
+  function chipFunction(name,net){
+    const simple=uart(name)
+    if(signal(simple))return {direction:simple}
+    // Some EAGLE symbols use PD1(TXD). Require a matching, explicit
+    // signal net as well as the single port alias. Lists stay undecided.
+    const alias=name.match(/^P[A-Z]\d+\((TXD|RXD)\)$/i)
+    if(alias&&netClue(net)?.direction===uart(alias[1]))return {direction:uart(alias[1])}
+    return {direction:'?',configurable:generic.test(name)||/^U\d+[_-]?(?:TXD?|RXD?)$/i.test(name)}
+  }
+  function pinStamp(p){
+    // Stable across sorting, cable previews and edits to the board title.
+    const points=(p.contacts||p.trace.map(legacyContact)).map(t=>JSON.stringify([t.ref,t.id,t.label]))
+    return JSON.stringify([p.id,p.label,p.net,points.sort(),p.extra||0])
+  }
+  function expired(p,ref){
+    const d=p.decision
+    return !!d&&(d.stamp!==pinStamp(p)||(ref!==undefined&&d.ref!==ref)||d.role!==p.role)
+  }
+  function bind(b,p,via){
+    p.decision={via,ref:b.ref,role:p.role,stamp:pinStamp(p)}
+    p.hint=suggestion(p)
+  }
+  function chooseRole(b,p,role,via='manual'){
+    need(Object.hasOwn(roles,role),'未知引脚类型')
+    if(via==='hint')need(role!=='?'&&role===suggestion(p),'该针脚需要人工确认')
+    p.role=role
+    delete p.confirmation
+    delete p.review
+    bind(b,p,via)
+  }
+  function confirm(b,p,note){
+    const text=str(note)
+    need(text.length<=120&&signal(p.role)&&!expired(p,b.ref)&&!p.review,'请重新选择方向并填写复用依据')
+    if(text)p.confirmation={role:p.role,note:text}
+    else delete p.confirmation
+    bind(b,p,'manual')
+  }
+  const sources={sheet:'引脚表',firmware:'板包'}
+  function setReference(b,p,source,role){
+    need(Object.hasOwn(sources,source)&&(role===''||signal(role)),'无效的方向资料')
+    need(!expired(p,b.ref),'原确认已过期，请重新核对')
+    p.references={...p.references}
+    if(role)p.references[source]=role
+    else delete p.references[source]
+    if(!Object.keys(p.references).length)delete p.references
+    delete p.confirmation
+    bind(b,p,p.decision?.via||'manual')
+  }
+  function evidence(p){
+    const facts=[],net=netClue(p.net)
+    if(net)facts.push('网名 '+net.label+' · 候选 '+net.direction)
+    for(const chip of (p.contacts||p.trace.map(legacyContact)).filter(isChip)){
+      const {direction,configurable}=chipFunction(chip.label,p.net)
+      if(signal(direction))facts.push('芯片 '+chip.ref+'.'+chip.id+' · '+direction)
+      if(configurable){
+        const names=chip.label.split(/[\/(),\s|]+/).filter(t=>signal(uart(t,true)))
+        facts.push('芯片可选功能'+(names.length?' '+names.join(' / '):' · 需核对配置'))
+      }
+      const other=chip.label.split('/').find(t=>/^(?:EMAC|ETH|CAN\d*|USB|SPI\d*)_(?:TX|RX)/i.test(t))
+      if(other)facts.push('其他外设功能 '+other+' · 不用于判断 UART')
+    }
+    for(const [key,name] of Object.entries(sources))if(p.references?.[key])facts.push(name+' '+p.references[key])
+    if(p.role!=='?'){
+      const source={manual:'人工选择',hint:'填入提示',example:'示例设定',saved:'旧档复核'}[p.decision?.via]||'已选用途'
+      facts.push(source+' · '+roles[p.role])
+    }
+    return facts
   }
   const isChip=p=>/^(?:U|IC)\d+[A-Z]?$/i.test(p.ref)
   const describe=p=>p.ref+'.'+p.id+(p.label?' '+p.label:'')
@@ -66,7 +138,7 @@
     const m=t.match(/^([A-Za-z]+\d+[A-Za-z]?)\.([A-Za-z0-9_-]+)(?: (.*))?$/)
     return m?{ref:m[1],id:m[2],label:m[3]||''}:{ref:'',id:'',label:''}
   }
-  function pathInfo(pin){
+  function endpointInfo(pin){
     const points=pin.contacts||pin.trace.map(legacyContact)
     const chips=points.filter(isChip)
     const uncertain=(reason,kind='unknown')=>({kind,reason,direction:'?',ready:false})
@@ -77,18 +149,70 @@
       return passive?uncertain('仅到中间器件','intermediate'):uncertain('未识别芯片端点')
     }
     if(chips.length>1||(!pin.contacts&&pin.extra))return uncertain('多个或未列全的芯片端点')
-    const name=chips[0].label
-    const direction=guess(name)
-    if(/^(?:P[A-Z]\d+|GPIO[_-]?\d+|IO\d+)$/i.test(name)){
+    const {direction,configurable}=chipFunction(chips[0].label,pin.net)
+    if(configurable){
       if(signal(pin.role)&&pin.confirmation?.role===pin.role&&pin.confirmation.note.trim())
         return {kind:'chip',direction:pin.role,ready:true,reason:'已到芯片 · 人工核实',configurable:true}
-      return {...uncertain('缺少复用依据','chip'),configurable:true}
+      return {...uncertain(signal(pin.role)?'缺少复用依据':'功能待选','chip'),configurable:true}
     }
-    if(!signal(direction)||/(?:^|[^A-Z])(?:CAN|SPI|USB|I2C|RS485|ETH)\d*[_/-]/i.test(name)){
-      return uncertain('芯片串口用途待核','chip')
-    }
+    if(!signal(direction))return uncertain('芯片串口用途待核','chip')
     if(signal(pin.role)&&pin.role!==direction)return {kind:'chip',direction,ready:false,reason:'与芯片方向不符'}
     return {kind:'chip',direction,ready:true,reason:'已到芯片'}
+  }
+  function pathInfo(pin){
+    const info=endpointInfo(pin)
+    const pending=reason=>({...info,direction:'?',ready:false,reason})
+    const refs=Object.values(pin.references||{})
+    const clash=refs.some(d=>(signal(info.direction)&&d!==info.direction)||
+      (pin.role!=='?'&&pin.role!=='SKIP'&&d!==pin.role))
+    if(new Set(refs).size>1||clash)
+      return {...pending('资料冲突 · 核对引脚表与实际板包'),conflict:true}
+    if(pin.review==='changed'||expired(pin))return pending('原确认已过期 · 请重选用途')
+    if(pin.review==='legacy')return pending('旧方向来源不明 · 请重选用途')
+    return info
+  }
+  function suggestion(p){
+    const info=pathInfo(p)
+    // A new, explicit chip direction can be *offered* on reimport. It
+    // still needs "填入方向提示" and a confirmation before checking.
+    if(!info.conflict&&p.review==='changed'){
+      const fresh=endpointInfo(p)
+      if(fresh.ready&&!fresh.configurable)return fresh.direction
+    }
+    if(info.conflict||p.review||expired(p))return '?'
+    if(info.ready&&!info.configurable)return info.direction
+    return ground(p.net)?'GND':'?'
+  }
+  function invalidate(p,reason){
+    p.role='?'
+    p.review=reason
+    delete p.decision
+    delete p.confirmation
+    if(reason==='changed')delete p.references
+    p.hint='?'
+  }
+  // Compare the connector-to-chip mapping, not the temporary cable map.
+  function markChanges(before,after){
+    for(const pin of after.pins){
+      const old=before.pins.find(p=>p.id===pin.id)
+      if(!old||!signal(old.role)||pin.role!=='?')continue
+      if(before.ref!==after.ref||pinStamp(old)!==pinStamp(pin))invalidate(pin,'changed')
+    }
+    return after
+  }
+  function restore(s){
+    validate(s)
+    for(const b of [s.a,s.b])for(const p of b.pins){
+      if(expired(p,b.ref))invalidate(p,'changed')
+      else if(!p.decision&&signal(p.role)){
+        // Pre-0.1.2 snapshots stored hints but did not identify auto-fill.
+        // Re-check a direct path or an explicit manual GPIO note.
+        if(pathInfo(p).ready)bind(b,p,'saved')
+        else invalidate(p,'legacy')
+      }
+      p.hint=suggestion(p)
+    }
+    return s
   }
   function origin(b){
     if(b.synthetic||b.model==='BL_Header')return 'test'
@@ -105,9 +229,7 @@
       const chips=peers.filter(isChip)
       const contacts=chips.concat(peers.filter(p=>!isChip(p))).slice(0,12)
       const p={...pin,role:'?',contacts,trace:contacts.map(describe),extra:peers.length-contacts.length}
-      const path=pathInfo(p)
-      // Never fill in TX/RX from a net name alone.
-      p.hint=path.ready?path.direction:guess(pin.net)==='GND'?'GND':'?'
+      p.hint=suggestion(p)
       return p
     })
     return {title:str(title),ref,pins,model:c.name,source:graph.excerpt?'excerpt':'import',synthetic:!!graph.synthetic}
@@ -127,6 +249,14 @@
       if(p.contacts!==undefined)need(Array.isArray(p.contacts)&&p.contacts.length<=12&&
         p.contacts.every(t=>t&&[t.ref,t.id,t.label].every(v=>typeof v==='string'&&str(v)===v)&&t.ref&&t.id),'同网端点无效')
       if(p.confirmation!==undefined)need(p.confirmation&&signal(p.confirmation.role)&&typeof p.confirmation.note==='string'&&p.confirmation.note.length<=120&&str(p.confirmation.note),'复用依据无效')
+      if(p.references!==undefined)need(isObject(p.references)&&!Array.isArray(p.references)&&
+        Object.entries(p.references).every(([k,v])=>Object.hasOwn(sources,k)&&signal(v)),'方向资料无效')
+      if(p.decision!==undefined){
+        const d=p.decision
+        need(d&&['manual','hint','saved','example'].includes(d.via)&&Object.hasOwn(roles,d.role)&&
+          typeof d.ref==='string'&&str(d.ref)&&typeof d.stamp==='string'&&d.stamp.length<=65536,'方向来源无效')
+      }
+      if(p.review!==undefined)need(['changed','legacy'].includes(p.review)&&p.role==='?','复核状态无效')
     }
     return b
   }
@@ -147,6 +277,11 @@
   function pair(p,q){
     if(!q) return ['bad','目标针脚不存在']
     const x=p.role, y=q.role
+    for(const [side,pin] of [['A',p],['B',q]]){
+      if(pin.role==='SKIP'||(rail(pin.role)&&!pin.references))continue
+      const path=pathInfo(pin)
+      if(path.conflict||pin.review)return ['wait',side+' 端'+path.reason,pin]
+    }
     if(x==='?'||y==='?') return ['wait','用途待确认']
     if(x==='SKIP'||y==='SKIP') return ['bad','接入了排除的针脚']
     if(!p.net||!q.net) return ['bad','板内网络缺失']
@@ -175,6 +310,8 @@
     if(origin(a)!==origin(b))add('wait','示例与其他来源混用，请导入配套的另一块板。')
     for(const [side,board] of [['A',a],['B',b]]){
       const active=board.pins.filter(p=>p.role!=='SKIP')
+      for(const p of active)if(p.decision&&p.decision.ref!==board.ref)
+        add('wait',side+' 板 '+board.ref+'.'+p.id+' 接口已改变，原确认已过期')
       for(const r of ['TX','RX','GND']){
         const n=active.filter(p=>p.role===r).length
         if(n===0) add(active.some(p=>p.role==='?')?'wait':'bad',side+' 板缺少已确认的 '+r)
@@ -187,13 +324,21 @@
         }
       }
     }
+    const reported=new Set()
     const rows=a.pins.map((p,i)=>{
       const dest=map[i],q=right.get(dest)
-      let [level,text]=!dest?(p.role==='SKIP'?['skip','未接入']:p.role==='?'?['wait','用途待确认']:['bad','线束漏接']):
+      const [level,text,reviewPin]=!dest?(p.role==='SKIP'?['skip','未接入']:p.role==='?'?['wait','用途待确认']:['bad','线束漏接']):
         map.indexOf(dest)!==map.lastIndexOf(dest)?['bad','目标针脚重复']:pair(p,q)
+      if(reviewPin)reported.add(reviewPin)
       return {p,q,dest,i,level,text,locked:locks[i]||rail(p.role)||rail(q?.role)}
     })
     for(const q of b.pins)if(q.role!=='SKIP'&&!map.includes(q.id)) add(q.role==='?'?'wait':'bad','B 板 '+b.ref+'.'+q.id+' '+roles[q.role]+' 未连接')
+    // A missing or duplicate wire has its own fault. Don't lose a separate
+    // direction conflict on an endpoint that never reached pair().
+    for(const [side,board] of [['A',a],['B',b]])for(const p of board.pins){
+      if(p.role==='SKIP'||reported.has(p)||!p.references||!pathInfo(p).conflict)continue
+      add('wait',side+' 板 '+board.ref+'.'+p.id+' 资料冲突 · '+evidence(p).join('，'))
+    }
     const bad=rows.filter(r=>r.level==='bad').length+issues.filter(t=>t.level==='bad').length
     const wait=rows.filter(r=>r.level==='wait').length+issues.filter(t=>t.level==='wait').length
     return {rows,issues,bad,wait,status:bad?'bad':wait?'wait':'ok'}
@@ -218,6 +363,20 @@
   function reuse(old,a,b){
     validate(old);validateBoard(a);validateBoard(b)
     const index=p=>old.a.pins.findIndex(x=>x.id===p.id)
+    function recheck(before,b){
+      const pins=b.pins.map(p=>{
+        const prev=before.pins.find(t=>t.id===p.id)
+        const carried=!p.decision&&prev?.confirmation&&p.confirmation&&
+          prev.confirmation.note===p.confirmation.note&&(before.ref!==b.ref||pinStamp(prev)!==pinStamp(p))
+        if(!expired(p,b.ref)&&!carried)return p
+        const copy={...p}
+        invalidate(copy,'changed')
+        return copy
+      })
+      return {...b,pins}
+    }
+    a=recheck(old.a,a)
+    b=recheck(old.b,b)
     const next={a,b,map:a.pins.map(p=>old.map[index(p)]??''),locks:a.pins.map(p=>old.locks[index(p)]??false)}
     const changes=[]
     for(const [side,before,after] of [['A',old.a,a],['B',old.b,b]]){
@@ -225,7 +384,9 @@
       const ids=new Set([...before.pins,...after.pins].map(p=>p.id))
       for(const id of ids){
         const p=before.pins.find(x=>x.id===id),q=after.pins.find(x=>x.id===id)
-        const summary=t=>t?[t.role,t.net||'无网络',t.label,...t.trace,t.confirmation?.note].filter(Boolean).join(' · '):'无此针'
+        const summary=t=>t?[t.role,t.net||'无网络',t.label,...t.trace,t.confirmation?.note,
+          ...Object.entries(sources).map(([k,name])=>t.references?.[k]?name+' '+t.references[k]:''),
+          t.review?pathInfo(t).reason:''].filter(Boolean).join(' · '):'无此针'
         if(summary(p)!==summary(q)) changes.push({side,id,from:summary(p),to:summary(q)})
       }
     }
@@ -235,7 +396,8 @@
     const unknown=origin(old.a)!==origin(a)||origin(old.b)!==origin(b)||old.a.ref!==a.ref||old.b.ref!==b.ref||old.a.pins.length!==a.pins.length||old.b.pins.length!==b.pins.length||changes.some(c=>c.from==='无此针'||c.to==='无此针')
     return {next,changes,verdict:removed||verdict==='bad'?'bad':unknown||verdict==='wait'||check(old).status!=='ok'?'wait':'ok'}
   }
-  const api={roles,rail,signal,origin,pathInfo,parse,connector,validate,validateBoard,check,propose,reuse,natural}
+  const api={roles,rail,signal,origin,pathInfo,parse,connector,validate,validateBoard,check,propose,reuse,natural,
+    suggestion,evidence,chooseRole,confirm,setReference,markChanges,restore}
   if(typeof module!=='undefined'&&module.exports) module.exports=api
   else root.BoardLink=api
 })(globalThis)

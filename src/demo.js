@@ -3,7 +3,7 @@
   function sparkfun(core,data,kind){
     const get=(k,title,roles)=>{
       const board=core.connector(core.parse(data[k]),'JP1',title)
-      board.pins.forEach((p,i)=>p.role=roles[i])
+      board.pins.forEach((p,i)=>core.chooseRole(board,p,roles[i],'example'))
       board.source='public'
       return board
     }
@@ -20,7 +20,7 @@
       ;[pins[4].net,pins[5].net]=[pins[5].net,pins[4].net]
       s.b=core.connector(core.parse(revision),'JP1','FTDI Basic · 模拟改版')
       s.b.source='simulation'
-      s.b.pins.forEach((p,i)=>p.role=i===3?'RX':i===4?'TX':b.pins[i].role)
+      s.b.pins.forEach((p,i)=>core.chooseRole(s.b,p,i===3?'RX':i===4?'TX':b.pins[i].role,'example'))
     }
     return {s,baseline}
   }
@@ -28,7 +28,7 @@
     if(kind.startsWith('public'))return sparkfun(core,data,kind)
     const get=(k,ref,title,roles)=>{
       const board=core.connector(core.parse(data[k]),ref,title)
-      board.pins.forEach((p,i)=>p.role=roles[i])
+      board.pins.forEach((p,i)=>core.chooseRole(board,p,roles[i],'example'))
       board.synthetic=true
       return board
     }
@@ -46,13 +46,13 @@
       raw.components.R1={pins:{1:tx.net,2:'AFTER_R1'}}
       tx.net='AFTER_R1'
       s.a=core.connector(core.parse(raw),'J1','主控板 · 串联电阻')
-      s.a.pins.forEach((p,i)=>p.role=a.pins[i].role)
+      s.a.pins.forEach((p,i)=>core.chooseRole(s.a,p,a.pins[i].role,'example'))
     }
     if(kind==='revision'){
       baseline=JSON.parse(JSON.stringify(s))
       s.b=get('display-v2','J2','显示板 B2',['IN','TX','RX','GND'])
     }
-    if(kind==='unknown') s.b.pins[1].role='?'
+    if(kind==='unknown') core.chooseRole(s.b,s.b.pins[1],'?','example')
     return {s,baseline}
   }
   if(typeof module!=='undefined'&&module.exports) module.exports=build
