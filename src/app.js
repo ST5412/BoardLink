@@ -6,17 +6,17 @@ const source=b=>C.origin(b)==='test'?'自制测试':b.source==='simulation'?'模
 const sourceTitle=()=>C.origin(s.a)!==C.origin(s.b)?'来源混用':C.origin(s.a)==='public'?'SparkFun · JP1':source(s.a)
 function pathLabel(p){
   const info=C.pathInfo(p)
-  if(!C.signal(p.role)&&p.role!=='?')return ''
-  const note=info.configurable&&info.ready?' · '+E(p.confirmation.note):''
+  if(!info.conflict&&(!C.signal(p.role)&&p.role!=='?'||p.role==='?'&&C.suggestion(p)==='GND'))return ''
+  const note=p.confirmation?' · '+E(p.confirmation.note):''
   const text=info.kind==='chip'&&!info.ready?'已到芯片 · '+info.reason:info.reason
   return `<small class="pathlabel ${info.ready?'direct':'uncertain'}">${E(text)}${note}</small>`
 }
-function suggestion(p){
-  const info=C.pathInfo(p)
-  return info.ready?info.direction:p.hint==='GND'?'GND':'?'
+function facts(p){
+  return C.evidence(p).map(t=>`<small class="fact">${E(t)}</small>`).join('')
 }
 function firstReview(){
-  return ['a','b'].find(k=>s[k].pins.some(p=>p.role==='?'||C.signal(p.role)&&!C.pathInfo(p).ready))||'a'
+  return ['a','b'].find(k=>s[k].pins.some(p=>p.role!=='SKIP'&&C.pathInfo(p).conflict))||
+    ['a','b'].find(k=>s[k].pins.some(p=>p.role==='?'||C.signal(p.role)&&!C.pathInfo(p).ready))||'a'
 }
 const levels={ok:'符合规则',bad:'接线冲突',wait:'待确认',skip:'已排除'}
 const copy=x=>JSON.parse(JSON.stringify(x))
@@ -58,7 +58,7 @@ function endpoint(b,p){
 }
 function evidence(b,p){
   if(!p)return '线束未接至有效针脚'
-  return `<div class="trace"><b>${endpoint(b,p)}</b><span>标识 ${E(p.label||'—')}　网络 ${E(p.net||'空')}</span><span class="mono">${p.trace.length?p.trace.map(E).join(' · '):'未找到同网器件'}${p.extra?' 等另 '+E(p.extra)+' 个端点':''}</span>${pathLabel(p)}</div>`
+  return `<div class="trace"><b>${endpoint(b,p)}</b><span>标识 ${E(p.label||'—')}　网络 ${E(p.net||'空')}</span><span class="mono">${p.trace.length?p.trace.map(E).join(' · '):'未找到同网器件'}${p.extra?' 等另 '+E(p.extra)+' 个端点':''}</span>${facts(p)}${pathLabel(p)}</div>`
 }
 function resultPanel(r){
   const cur=r.rows[selected],map=C.propose(s)
@@ -114,7 +114,7 @@ function render(){
   const locked=preview?'disabled':''
   $('main').innerHTML=`<div class="heading"><div><h1>双板接线检查 <span class="type">UART</span></h1>
     <p>核对两端针号，追踪芯片连接，检查旧线束能否沿用。</p></div>
-    <div class="samples"><span>${sourceTitle()}</span><select id="example" aria-label="载入示例"><option value="">切换示例…</option><optgroup label="自制接口工程">${options(examples,example)}</optgroup><optgroup label="SparkFun · 真实工程摘录">${options(sparkExamples,example)}</optgroup></select></div></div>
+    <div class="samples"><span>${sourceTitle()}</span>${btn('cases','方向案例','outline')}<select id="example" aria-label="载入示例"><option value="">切换示例…</option><optgroup label="自制接口工程">${options(examples,example)}</optgroup><optgroup label="SparkFun · 真实工程摘录">${options(sparkExamples,example)}</optgroup></select></div></div>
     ${C.origin(s.a)!==C.origin(s.b)?'<div class="notice mixed">两侧的数据来源不同。请分别导入自己的 A、B 两板，再按实际线序复核。</div>':
       C.origin(s.a)==='public'?'<div class="notice"><b>SparkFun · 三线 UART</b><span>仅用收发和地线，排除供电、复位与流控。A 板 JP1.2 的符号标识是 RXI，芯片端为 TXD。</span>'+btn('sources','查看依据','plain')+'</div>':''}
     <div class="layout"><div class="panel drawingbox"><div class="between top"><h2>线束视图 ${preview?flag('wait','模拟中'):''}</h2><div class="rowbtn">${btn('undo','↶ 撤销','plain',history.length&&!preview?'':'disabled')}
@@ -129,7 +129,7 @@ function render(){
     ${base?btn('compare',oldVerdict(base.verdict),'flag '+base.verdict):btn('baseline','＋ 设为基准','plain',preview||r.status!=='ok'?'disabled':'')}</div>
     ${view==='compare'?compareTab():`<div class="scroll"><table><thead><tr><th>A 板针脚</th><th>A 板网络</th><th>连接至 B 板 ▾</th><th>B 板网络</th><th>检查结论</th><th>保护</th><th>详情</th></tr></thead><tbody>${connectionRows(r)}</tbody></table></div>`}
     </div>
-    <footer><span>BoardLink 0.1.1　 ·　 数据仅在本机处理</span><span>仅检查指定接线关系，电平、供电能力与实物通信需另行验证。</span></footer>`
+    <footer><span>BoardLink 0.1.2　 ·　 数据仅在本机处理</span><span>仅检查指定接线关系，电平、供电能力与实物通信需另行验证。</span></footer>`
 }
 function modal(title,body){
   $('modal').innerHTML=`<div class="between mtop"><h2 id="modtitle">${E(title)}</h2>${btn('close','×','x','aria-label="关闭"')}</div><div class="modalbody">${body}</div>`
@@ -138,13 +138,29 @@ function modal(title,body){
 $('modal').addEventListener('close',()=>{
   if(!$('modal').open){$('modal').replaceChildren();draft=null}
 })
+function pickConnector(ref,title){
+  const b=C.connector(draft.graph,ref,title),old=s[draft.k]
+  draft.board=C.origin(old)===C.origin(b)?C.markChanges(old,b):b
+}
 function editBoard(k,graph=null,file=''){
-  draft={k,graph,file,board:copy(s[k])}
+  draft={k,graph,board:copy(s[k])}
   if(graph){
     const found=graph.comps.find(c=>c.pins.length<=128)
     if(!found)throw Error('未找到 128 针以内的元件')
-    draft.board=C.connector(graph,found.ref,file)
+    pickConnector(found.ref,file)
   }
+  drawDraft()
+}
+// Single-board trials share the editor, never the user's active cable.
+function directionCase(key){
+  const input=EXAMPLES[key]
+  const board=C.connector(C.parse(input),input.ref,input.title)
+  for(const p of board.pins){
+    for(const [name,role] of Object.entries(input.references?.[p.id]||{})){
+      C.setReference(board,p,name,role)
+    }
+  }
+  draft={sample:key,board}
   drawDraft()
 }
 function roleField(p,i){
@@ -152,17 +168,74 @@ function roleField(p,i){
     ? `<label class="basis" ${C.signal(p.role)?'':'hidden'}>复用依据<input maxlength="120" data-note="${i}" value="${E(p.confirmation?.note)}" placeholder="如固件串口配置"></label>`:''
   return `<select aria-label="针脚 ${E(p.id)}" data-role="${i}">${options(C.roles,p.role)}</select>${note}`
 }
+function referenceFields(p,i){
+  if((C.pathInfo(p).kind!=='chip'||C.suggestion(p)==='GND')&&!p.references)return ''
+  const control=(key,label)=>`<label>${label}<select data-ref="${i}" data-source="${key}" aria-label="${E(p.id)} 脚${label}">${options({'':'未录入',TX:'TX',RX:'RX'},p.references?.[key]||'')}</select></label>`
+  return `<details class="refs" ${p.references?'open':''}><summary>对照引脚表和板包</summary>
+    <div>${control('sheet','引脚表')}${control('firmware','板包')}</div></details>`
+}
+function draftStatus(p){
+  const info=C.pathInfo(p),hint=C.suggestion(p)
+  if(info.conflict)return flag('wait','资料冲突')
+  if(p.role==='SKIP')return flag('skip','已排除')
+  if(p.review&&hint==='?')return flag('wait','请重新选择')
+  if(C.signal(p.role)&&!info.ready)return flag('wait','待核实')
+  if(info.configurable&&p.role==='?')return flag('wait','功能待选')
+  if(info.configurable&&info.ready)return flag('ok','人工核实')
+  if(hint==='?')return '—'
+  return flag('ok',(p.review?'新提示 ':'')+roleName[hint])
+}
+function draftRow(b,p,i){
+  const trace=E(p.trace.join('，')||'无同网器件')+(p.extra?' 等另 '+E(p.extra)+' 个端点':'')
+  const points=trace.length>62?`<details class="points"><summary>${E(short(p.trace[0],30))}</summary><small>${trace}</small></details>`:`<small>${trace}</small>`
+  return `<tr data-row="${i}"><td><b>${E(refPin(b,p))}</b><small>${E(p.label)}</small></td>
+    <td>${E(p.net||'无网络')}${points}<div class="pin-facts">${facts(p)}${pathLabel(p)}</div>${referenceFields(p,i)}</td>
+    <td class="hint">${draftStatus(p)}</td><td>${roleField(p,i)}</td></tr>`
+}
+function casePins(){
+  const {board,sample,focused}=draft
+  const previous=EXAMPLES[sample].previousHints
+  const ids=previous?[...Object.keys(previous),'3']:Object.keys(EXAMPLES[sample].references)
+  return ids.map(id=>{
+    const p=board.pins.find(t=>t.id===id),r=p.references
+    const before=previous?(previous[id]?'旧提示 '+previous[id]:'网名 U1TXD'):
+      '引脚表 '+(r?.sheet||'—')+' / 板包 '+(r?.firmware||'—')
+    return btn('inspect',`<b>${E(refPin(board,p))}</b><small>${E(before)}</small>${draftStatus(p)}`,'case-pin',
+      `data-id="${id}" aria-pressed="${id===focused}"`)
+  }).join('')
+}
+function inspectPin(id){
+  draft.focused=id
+  const list=$('modal').querySelector('.pin-editor')
+  const i=draft.board.pins.findIndex(p=>p.id===id)
+  const row=list.querySelector('[data-row="'+i+'"]')
+  list.querySelector('.selected')?.classList.remove('selected')
+  row.classList.add('selected')
+  list.scrollTop+=row.getBoundingClientRect().top-list.getBoundingClientRect().top-list.querySelector('thead').offsetHeight
+  for(const button of document.querySelectorAll('.case-pin'))button.setAttribute('aria-pressed',String(button.dataset.id===id))
+}
+function sampleHeader(key){
+  const tabs=[['uext','UEXT · 复用脚'],['micromod','MicroMod · 资料冲突']]
+  const text=key==='uext'?'旧提示取自 V0.1.1。点击针号查看当前依据，试填提示后观察哪些脚仍需手选。':
+    '引脚表和仓库板包的方向已人工录入。两者相反时暂停换线建议，需核实实际编译版本。'
+  return `<div class="case-tabs">${tabs.map(([id,label])=>btn('cases',label,key===id?'primary':'outline',`data-case="${id}" aria-pressed="${key===id}"`)).join('')}</div>
+    <p class="case-info"><b>${E(draft.board.title)}</b>　${text}</p>
+    <div class="case-pins ${key}">${casePins()}</div>`
+}
 function drawDraft(){
-  const {k,graph,board:b}=draft
+  const {k,graph,board:b,sample}=draft
   const choose=graph?`<select id="connector" aria-label="选择连接器">${graph.comps.filter(c=>c.pins.length<=128).map(c=>`<option value="${E(c.ref)}" ${c.ref===b.ref?'selected':''}>${E(c.ref+' · '+c.name+' · '+c.pins.length+' 针')}</option>`).join('')}</select>`:`<b>${E(b.ref+' · '+(b.model||''))}</b>`
-  modal(`${sideName(k)} 板 · 确认连接器与针脚`,`
+  const header=sample?sampleHeader(sample):`
     <div class="fields"><label>板卡名称<input id="boardtitle" maxlength="100" value="${E(b.title)}"></label><label>连接器 ${choose}</label></div>
-    <p>每侧保留一组 TX、RX 和地线。TX 表示此板向外发送。请按原理图和固件复核方向。若芯片脚只有 PA9 等通用名称，选择用途后填写复用依据。只追踪同一网络，串联器件另一端需另查。</p>
-    <div class="between">${btn('hints','填入方向提示','outline')}${btn('exclude','剩余待确认改为不接入','plain')}</div>
-    <div class="scroll"><table><thead><tr><th>针号 / 标识</th><th>网络及同网端点</th><th>提示</th><th>实际用途</th></tr></thead>
-    <tbody>${b.pins.map((p,i)=>`<tr><td>${E(p.id)} · ${E(p.label||'—')}</td><td>${E(p.net||'无网络')}<small>${E(p.trace.join('，')||'无同网器件')}${p.extra?' 等另 '+E(p.extra)+' 个端点':''}</small>${pathLabel(p)}</td><td>${E(roleName[suggestion(p)])}</td><td>${roleField(p,i)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="muted">${graph&&newSource(k,b)?'首次换成其他来源时，将清空示例线序、锁定和基准。请导入配套板卡，再按真实线束配线。':'同类来源换板按原针号保留线序。请按实际连接核对两端，确认用途后再检查。'}</p>
-    <div class="rowbtn end">${btn('close','取消','outline')}${btn('useboard','确认并检查','primary')}</div>`)
+    <p>每侧保留一组 TX、RX 和地线。复用脚需手选用途并填写依据。可展开“对照引脚表和板包”录入方向，资料冲突时将暂停换线建议。</p>`
+  const foot=sample?'单板资料摘录，仅供试用。切换案例或关闭后清空试填，不影响当前线束。':
+    graph&&newSource(k,b)?'首次换成其他来源时，将清空示例线序、锁定和基准。请导入配套板卡，再按真实线束配线。':'同类来源换板按原针号保留线序。请按实际连接核对两端，确认用途后再检查。'
+  modal(sample?'方向核对案例':sideName(k)+' 板 · 确认连接器与针脚',`${header}
+    <div class="between">${btn('hints','填入方向提示','outline')}${sample?btn('cases','重置试填','plain',`data-case="${sample}"`):btn('exclude','剩余待确认改为不接入','plain')}</div>
+    <div class="scroll pin-editor"><table><thead><tr><th>针号 / 标识</th><th>网络、端点与判断依据</th><th>提示</th><th>实际用途</th></tr></thead>
+    <tbody>${b.pins.map((p,i)=>draftRow(b,p,i)).join('')}</tbody></table></div>
+    <div class="draft-end"><p class="muted">${foot}</p><div class="rowbtn end">${sample?btn('close','返回工作台','primary'):btn('close','取消','outline')+btn('useboard','确认并检查','primary')}</div></div>`)
+  if(sample)inspectPin(draft.focused||(sample==='uext'?'5':'17'))
 }
 function newSource(k,b){
   return C.origin(s.a)===C.origin(s.b)&&C.origin(s[k])!==C.origin(b)
@@ -193,6 +266,7 @@ function showHelp(){
   modal('如何用 BoardLink 检查接线',`<div class="guide">
   <h3>先体验一次</h3><p>默认示例的显示板内部已交换收发信号。点红线，核对 J2.2 标识与 U2.3 的实际功能。点“模拟改线并复查”查看直通效果，选“应用线序”才会写入当前方案。</p>
   <h3>复查公开工程</h3><p>用右上角示例菜单依次切换“公开板 · 原始接线”“公开板 · 互换收发”“公开板 · 模拟改版”。在三线示例上方点“查看依据”查看针号对照。</p>
+  <h3>核对复用脚与资料冲突</h3><p>打开“方向案例”试用两组单板摘录。芯片复用列表和网名只供参考。点“引脚”可分别录入引脚表、板包的方向，TX 均表示本板发送。两份资料相反时，先查实际编译版本。改动资料或切换方向会清空复用依据，需要重新填写。切换案例不会修改当前接线。</p>
   <h3>导入两块板</h3><p>在嘉立创 EDA 专业版的原理图界面选择“导出 → 网表”，使用嘉立创专业版格式。或在 BoardLink 目录用 PowerShell 执行 <code>.\\tools\\export.ps1 -Side A</code>，再将 A 换成 B 读取另一块板。脚本写入 work 目录。</p>
   <p>分别点 A、B 板的“导入”，选择 .enet。从示例切换到自己的工程会清空示例线序和基准。选对连接器并人工确认用途，点击“逐针接线”下的下拉框设置对端针号。所有图都按端子编号显示，不根据插头正视图推测方向。未接入的线需选“未连接”。</p>
   <h3>自动配线与改版</h3><p>本版支持共地全双工 UART 单通道。供电与地线只允许人工编辑，模拟不会调整它们。勾选锁定可禁止改变指定信号线。信号针脚缺失、信息不足或有其他冲突时，可能无法给出可行建议。</p>
@@ -219,7 +293,7 @@ function report(){
   const label=b=>E(b.title+' · '+b.ref+'（'+source(b)+'）')
   const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>BoardLink | ${status}</title>
   <style>body{font:14px/1.6 "Microsoft YaHei",sans-serif;max-width:1040px;margin:3% auto;padding:15px;color:#153c48}h1{font-size:23px}h2{font-size:17px}header{display:flex;justify-content:space-between;gap:16px}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border-bottom:1px solid #bdcbd0;overflow-wrap:anywhere;text-align:left;padding:10px}.bad{color:#ae352b}.wait,.uncertain{color:#915517}.ok,.direct{color:#067260}small,span{display:block;font-size:12px}small{font-weight:600}svg{max-height:510px;width:100%}tr{break-inside:avoid}h2{break-after:avoid}th{background:#e3f2f1}@page{size:A4;margin:12mm}@media print{body{margin:0;padding:0;font-size:11px}small,span{font-size:10px}svg{max-height:295px}*{print-color-adjust:exact}}</style>
-  <body><header><b>BoardLink 0.1.1　/　UART 双板检查</b>${E(new Date().toLocaleString())}</header>
+  <body><header><b>BoardLink 0.1.2　/　UART 双板检查</b>${E(new Date().toLocaleString())}</header>
   <h1>${status}　·　${levels[r.status]}　/　${r.bad} 项冲突　${r.wait} 项待确认</h1>
   <header><b>A　${label(s.a)}</b><b>B　${label(s.b)}</b></header>
   ${r.rows.length<=16&&s.b.pins.length<=16?wiring(current,r,-1,true):'<p>多针接线以完整的逐针表为准。</p>'}
@@ -241,9 +315,10 @@ $('file').onchange=async e=>{
     const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''))
     if(k==='load'){
       if(data.format!=='BoardLink/1')throw Error('请选择 BoardLink 保存的 .bl.json 方案')
-      C.validate(data.s)
-      if(data.baseline)C.validate(data.baseline)
-      reset({s:data.s,baseline:data.baseline||null});notify('已打开本地方案')
+      const current=C.restore(data.s),base=data.baseline?C.restore(data.baseline):null
+      const review=[current,base].some(item=>item&&[item.a,item.b].some(b=>b.pins.some(p=>p.review)))
+      reset({s:current,baseline:base})
+      notify(review?'旧方向需要复核，请检查两侧引脚与基准':'已打开本地方案')
     }else editBoard(k,C.parse(data),file.name.replace(/\.(enet|json)$/i,''))
   }catch(e){notify(e instanceof SyntaxError?'文件格式不正确，请检查所选文件。':e.message)}
 }
@@ -264,6 +339,8 @@ function act(action,b){
     case 'close':return $('modal').close()
     case 'help':return showHelp()
     case 'sources':return showSources()
+    case 'cases':return directionCase(b.dataset.case||'uext')
+    case 'inspect':return inspectPin(b.dataset.id)
     case 'focus':return focusWire(Number(b.dataset.i))
     case 'deselect':selected=-1;break
     case 'import':return fileDialog(k)
@@ -271,10 +348,10 @@ function act(action,b){
     case 'config':return editBoard(k)
     case 'useboard':return useDraft()
     case 'hints':case 'exclude':
-      draft.board.title=$('boardtitle').value
-      for(const pin of draft.board.pins) if(pin.role==='?'){
-        if(action==='exclude')pin.role='SKIP'
-        else pin.role=suggestion(pin)
+      if(!draft.sample)draft.board.title=$('boardtitle').value
+      for(const pin of draft.board.pins)if(pin.role==='?'&&!C.pathInfo(pin).conflict){
+        const role=action==='exclude'?'SKIP':C.suggestion(pin)
+        if(role!=='?')C.chooseRole(draft.board,pin,role,action==='exclude'?'manual':'hint')
       }
       return drawDraft()
     case 'preview':
@@ -328,31 +405,33 @@ document.addEventListener('keydown',e=>{
   if(e.target.hasAttribute('data-wire')&&['Enter',' '].includes(e.key)){e.preventDefault();focusWire(Number(e.target.dataset.wire))}
 })
 function refreshPath(el,pin){
-  const cell=el.closest('tr').cells[1]
-  cell.querySelector('.pathlabel')?.remove()
-  cell.insertAdjacentHTML('beforeend',pathLabel(pin))
+  const row=el.closest('tr')
+  row.querySelector('.pin-facts').innerHTML=facts(pin)+pathLabel(pin)
+  row.querySelector('.hint').innerHTML=draftStatus(pin)
+  if(draft.sample)$('modal').querySelector('.case-pins').innerHTML=casePins()
 }
 document.addEventListener('input',e=>{
   const el=e.target
   if(el.dataset.note===undefined)return
-  const pin=draft.board.pins[+el.dataset.note],note=el.value.trim()
-  if(note&&C.signal(pin.role))pin.confirmation={role:pin.role,note}
-  else delete pin.confirmation
-  refreshPath(el,pin)
+  const pin=draft.board.pins[+el.dataset.note]
+  try{
+    C.confirm(draft.board,pin,el.value)
+    refreshPath(el,pin)
+  }catch(err){notify(err.message)}
 })
 document.addEventListener('change',e=>{
   const el=e.target,d=el.dataset
   try{
     if(el.id==='example'&&el.value)reset(makeDemo(C,EXAMPLES,el.value),el.value)
     if(el.id==='connector'){
-      draft.board=C.connector(draft.graph,el.value,$('boardtitle').value)
+      pickConnector(el.value,$('boardtitle').value)
       drawDraft()
     }
-    if(d.role!==undefined){
-      const pin=draft.board.pins[+d.role]
-      pin.role=el.value
-      delete pin.confirmation
-      const field=el.closest('td').querySelector('.basis')
+    if(d.role!==undefined||d.ref!==undefined){
+      const pin=draft.board.pins[+(d.role??d.ref)]
+      if(d.role!==undefined)C.chooseRole(draft.board,pin,el.value)
+      else C.setReference(draft.board,pin,d.source,el.value)
+      const field=el.closest('tr').querySelector('.basis')
       if(field){field.hidden=!C.signal(pin.role);field.querySelector('input').value=''}
       refreshPath(el,pin)
     }

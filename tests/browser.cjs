@@ -163,6 +163,7 @@ const run=async()=>{
     await p.waitForSelector('.summary.ok')
     assert.equal(await p.locator('img').count(),0)
     const customReport=await save('export','custom.html')
+    await require('./direction.browser.cjs')({p,dest,action,summary,demo,wire,save,load,custom})
     await p.goto(pathToFileURL(customReport).href)
     assert.match(await p.locator('body').innerText(),/固件 UART1 <img src=x>/)
     assert.equal(await p.locator('img,script').count(),0)
@@ -185,7 +186,7 @@ const run=async()=>{
       assert.equal(await p.locator('table').first().locator('tbody tr').count(),4)
     }
     assert.deepEqual(errors,[]);assert.deepEqual(requests,[])
-    console.log('PASS · import, evidence, source, GPIO, lock, undo, revisions, save/load, 4 public cases, offline HTML, 5 viewports')
+    console.log('PASS · import, GPIO, lock, undo, revisions, save/load, legacy, UEXT, MicroMod, evidence conflicts, 4 public cases, offline HTML, 5 viewports')
     console.log(dest)
   }finally{await browser.close()}
 }

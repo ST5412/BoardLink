@@ -1,0 +1,121 @@
+'use strict'
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const {pathToFileURL}=require('node:url')
+
+// Run on the offline bundle with the request and exception traps from browser.cjs.
+module.exports=async function directions({p,dest,action,summary,demo,wire,save,load,custom}){
+  const openA=()=>p.click('[data-act=config][data-side=a]')
+  const row=i=>p.locator('[data-row="'+i+'"]')
+  const ref=(i,key)=>p.locator('[data-ref="'+i+'"][data-source="'+key+'"]')
+  const pending=async()=>assert.equal(await p.locator('[data-act=preview]').count(),0)
+  const checkWidths=async()=>{
+    for(const width of [1366,1030,768,390,320]){
+      await p.setViewportSize({width,height:860})
+      assert.ok(await p.evaluate(()=>[document.body,document.querySelector('dialog'),
+        document.querySelector('.pin-editor')].every(el=>el.scrollWidth<=el.clientWidth+1)),String(width))
+    }
+    await p.setViewportSize({width:1280,height:900})
+  }
+  await demo('cross')
+  await action('cases')
+  await checkWidths()
+  await action('hints')
+  for(const pin of [3,5,6,7,9,10]){
+    await p.click('.case-pin[data-id="'+pin+'"]')
+    assert.ok(await row(pin-1).evaluate(el=>el.classList.contains('selected')))
+    assert.equal(await row(pin-1).locator('select[data-role]').inputValue(),'?')
+    assert.equal(await row(pin-1).locator('.hint').innerText(),'功能待选')
+  }
+  assert.equal(await p.inputValue('[data-role="1"]'),'GND')
+  assert.match(await row(2).innerText(),/网名 U1TXD · 候选 TX/)
+  assert.match(await row(8).innerText(),/EMAC_TXD2 · 不用于判断 UART/)
+  await p.click('.case-tabs [data-case=micromod]')
+  await checkWidths()
+  assert.equal(await p.locator('.case-pin .flag.wait').count(),2)
+  assert.equal(await ref(1,'sheet').inputValue(),'TX')
+  assert.equal(await ref(1,'firmware').inputValue(),'RX')
+  await p.selectOption('[data-role="1"]','TX')
+  await p.fill('[data-note="1"]','不能跳过资料冲突')
+  assert.equal(await row(1).locator('.hint').innerText(),'资料冲突')
+  await ref(1,'firmware').selectOption('TX')
+  assert.equal(await p.inputValue('[data-note="1"]'),'')
+  await p.fill('[data-note="1"]','试填板包')
+  assert.equal(await row(1).locator('.hint').innerText(),'人工核实')
+  await action('close')
+  assert.equal(await summary(),'2 项冲突')
+  assert.equal(await wire(1),'3')
+
+  // Rebuild the pre-0.1.2 save structure, with and without a user note.
+  const legacy=JSON.parse(fs.readFileSync(custom,'utf8'))
+  for(const b of [legacy.s.a,legacy.s.b])for(const pin of b.pins)delete pin.decision
+  legacy.s.map=['1','3','2','4']
+  const restore=async data=>{
+    const file=path.join(dest,'legacy.bl.json')
+    fs.writeFileSync(file,JSON.stringify(data))
+    await demo('reverse')
+    await load('[data-act=load]',file)
+    await p.waitForSelector('.boardtag b[title="controller"]')
+  }
+  await restore(legacy)
+  await action('preview')
+  assert.equal(await summary(),'接线检查通过')
+  await action('cancel')
+  const old=legacy.s.a.pins[1]
+  delete old.confirmation
+  old.hint='TX'
+  old.trace[0]=old.trace[0].replace('PA9','GPIO17/U2TXD/EMAC_CLK_OUT')
+  old.contacts[0].label='GPIO17/U2TXD/EMAC_CLK_OUT'
+  await restore(legacy)
+  await pending()
+  await openA()
+  assert.match(await row(1).innerText(),/旧方向来源不明/)
+  await action('hints')
+  assert.equal(await p.inputValue('[data-role="1"]'),'?')
+  await p.selectOption('[data-role="1"]','TX')
+  await row(1).locator('.refs summary').click()
+  await ref(1,'sheet').selectOption('TX')
+  await ref(1,'firmware').selectOption('RX')
+  await p.fill('[data-note="1"]','待核实 <img src=x>')
+  await action('useboard')
+  assert.match(await summary(),/待确认/)
+  await pending()
+  const conflict=await save('save','conflict.bl.json')
+  const report=await save('export','conflict.html')
+  await demo('normal')
+  await load('[data-act=load]',conflict)
+  await p.waitForSelector('.fault.wait')
+  await pending()
+  await openA()
+  assert.equal(await row(1).locator('.hint').innerText(),'资料冲突')
+  await ref(1,'firmware').selectOption('TX')
+  await p.fill('[data-note="1"]','已核对新版引脚表')
+  await action('useboard')
+  await action('preview')
+  assert.equal(await summary(),'接线检查通过')
+  await action('apply')
+  await action('baseline')
+  const next=JSON.parse(fs.readFileSync(path.join(dest,'controller.enet')))
+  next.components.gge2.pinInfoMap['2'].name='PA11'
+  const revision=path.join(dest,'swapped.enet')
+  fs.writeFileSync(revision,JSON.stringify(next))
+  await load('[data-act=import][data-side=a]',revision)
+  await p.waitForSelector('#boardtitle')
+  assert.match(await row(1).innerText(),/原确认已过期/)
+  await action('hints')
+  assert.equal(await p.inputValue('[data-role="1"]'),'?')
+  await p.selectOption('[data-role="0"]','OUT')
+  await action('useboard')
+  await pending()
+  assert.match(await p.locator('.diff').innerText(),/旧线束复用待确认/)
+  const diff=await p.locator('.lower tbody').innerText()
+  assert.match(diff,/GPIO17/)
+  assert.match(diff,/PA11/)
+  await action('undo')
+  assert.equal(await summary(),'接线检查通过')
+  await p.goto(pathToFileURL(report).href)
+  const text=await p.locator('body').innerText()
+  for(const fact of ['资料冲突','引脚表 TX','板包 RX','人工选择','待核实 <img src=x>'])assert.ok(text.includes(fact),fact)
+  assert.equal(await p.locator('img,script').count(),0)
+}

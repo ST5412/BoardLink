@@ -13,6 +13,30 @@
 .messages:has(.evidence){max-height:430px}
 .legend span:nth-child(5) i{background:none;border-top:2px dashed #a2690c}
 .modalbody .pathlabel{max-width:340px}
+.case-tabs,.refs>div{display:flex;gap:8px;flex-wrap:wrap}
+.case-info{color:#365562;font-size:13px}
+.modalbody:has(.case-pins) .pin-editor{max-height:clamp(200px,calc(90vh - 415px),46vh)}
+.case-pins{display:grid;gap:7px;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 14px}
+.case-pins.micromod{grid-template-columns:repeat(2,minmax(0,1fr))}
+.case-pin{padding:8px 5px;display:grid;gap:3px;place-items:center;border:1px solid var(--line);white-space:normal}
+.case-pin b{font:600 13px Consolas,monospace}
+.case-pin small{font-weight:400;color:#466171}
+.case-pin[aria-pressed=true]{border-color:var(--teal);background:#effaf7;box-shadow:inset 0 0 0 1px var(--teal)}
+.case-pin .flag{white-space:normal}
+.draft-end{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px}
+.modalbody .draft-end p{line-height:1.55;margin:0}
+.pin-editor td small,.trace small{display:block}
+.pin-editor table{table-layout:fixed}
+.pin-editor th:nth-child(1){width:16%}.pin-editor th:nth-child(3){width:16%}.pin-editor th:nth-child(4){width:26%}
+.pin-editor th{z-index:1}
+.pin-editor td{vertical-align:top}
+.pin-editor .hint .flag{white-space:normal}
+.pin-editor summary{font-size:12px;cursor:pointer;color:var(--teal);padding:3px 0}
+.pin-editor .points summary{font-family:Consolas,monospace;color:var(--muted)}
+.pin-editor .refs label{font-size:12px;color:var(--muted);display:grid;gap:3px}
+.pin-editor .refs select{min-width:0;font-size:13px;padding:4px}
+.pin-facts{margin-top:3px}
+.fact{display:block;color:#436071;font-size:12px}
 :root{--ink:#172f41;--muted:#566c7a;--teal:#007c6d;--line:#dbe4e7;--shadow:0 2px 4px #142d3c05;--red:#bc382f}
 @media(max-width:680px){
   .canvas .drawing{min-width:0}
@@ -58,6 +82,35 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
 @media(max-width:1150px){main,.bar{padding:0 21px}.layout{grid-template-columns:minmax(0,1fr) 309px;gap:13px}.results{padding:17px 14px}.boards{padding:12px 15px;gap:9px}.boardtag{max-width:49%;gap:5px}.boardtag button{padding:5px 7px}td,th{padding:9px 12px}}
 @media(max-width:980px){.layout{display:flex;flex-direction:column}.layout>.panel{width:100%}.messages{max-height:280px}.lower{margin-top:14px}.boards{padding:14px 20px}.local{display:none}.canvas{padding:7px 10px}.bar{gap:4px}.bar button{padding:6px 9px}.drawing{max-width:800px;margin:auto}}
 @media(max-width:680px){main{padding:0 12px}.bar{padding:10px 13px;flex-wrap:wrap;height:auto;gap:5px}.brand{font-size:20px;width:calc(100% - 50px)}.brand svg{width:28px;height:28px}.bar button,.bar button.mint{font-size:12px;padding:5px 6px;margin-left:0}.heading{margin:18px 2px 13px;align-items:start;flex-direction:column}.heading h1{font-size:23px}.heading p{font-size:12px}.samples{width:100%;justify-content:space-between}.samples select{padding:7px 11px}.top,.tabs{padding:10px 12px;flex-wrap:wrap}.top button{padding:4px 5px}.top h2{font-size:14px}.boards{display:grid;grid-template-columns:1fr;gap:11px;padding:13px}.boardtag{max-width:100%;gap:10px}.boardtag b{font-size:14px}.legend{font-size:11px;gap:6px;padding:10px 8px}.legend i{width:9px}.legend>span{gap:4px}.canvas{padding:5px}.drawing{min-width:490px}.tabs{min-height:42px;padding:4px 12px}.tab{margin-right:2px;padding:9px 3px;font-size:13px}.tabs button{font-size:12px}.fields{grid-template-columns:1fr}.diff,.modalbody{padding:15px}.modalbody table{min-width:580px}footer{display:grid}.modalbody .between{flex-wrap:wrap}#toast{width:90vw}.mtop{padding:10px}}
+@media(max-width:820px){
+  .modalbody .pin-editor table{min-width:0;display:block}
+  .pin-editor thead{display:none}
+  .pin-editor tbody{display:grid;gap:8px}
+  .pin-editor tr{display:grid;grid-template-columns:1fr auto;border:1px solid var(--line);border-radius:9px;padding:10px;gap:5px 10px;align-items:center}
+  .pin-editor tr.selected{background:#eff8f7}
+  .pin-editor tr td{border:0;min-width:0;max-width:none;padding:0}
+  .pin-editor td:nth-child(2),.pin-editor td:last-child{grid-column:1/-1}
+  .pin-editor td.hint{grid-area:1 / 2}
+  .pin-editor td:last-child{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .pin-editor td .basis{flex:1;min-width:110px;margin:0}
+  .pin-editor td .basis input{width:100%}
+  .case-pins.uext{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .case-pin{font-size:12px;padding:6px 1px}
+  .case-pin small{font-size:11px}
+  .case-tabs button{font-size:12px;padding:6px 8px}
+  .draft-end{display:grid}
+  .draft-end .rowbtn{justify-content:flex-end}
+  .fields input,.fields select{width:100%}
+  .samples{flex-wrap:wrap}
+}
+@media(max-width:560px){
+  .samples>span{display:none}
+  .samples select{min-width:0;max-width:65%;padding:7px}
+  .case-tabs{gap:4px;flex-wrap:wrap}
+  .case-tabs button{padding:6px;font-size:12px}
+  .modalbody .case-info{font-size:12px;line-height:1.5}
+  .case-pins{gap:5px;margin-bottom:9px}
+}
 </style>
 </head>
 <body>
@@ -71,7 +124,7 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
 <dialog id="modal" aria-labelledby="modtitle"></dialog>
 <input hidden type="file" id="file" accept=".enet,.json">
 <div id="toast" role="status"></div>
-<script>const EXAMPLES={"controller":{"version":"2.0.0","components":{"gge1":{"props":{"Unique ID":"gge1","Add into BOM":"yes","Convert to PCB":"yes","Device":"0e6a5e6e6c648bf8","Footprint":"","PCB Layer":"Default","Symbol":"03b02d138f198c37","Designator":"J1","Name":"BL_Header","Group ID":"","Channel ID":"$1I1","Reuse Block":"","DeviceName":"BL_Header","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"3V3","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"TX","number":"2","net":"A_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"RX","number":"3","net":"A_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}},"gge2":{"props":{"Unique ID":"gge2","Add into BOM":"yes","Convert to PCB":"yes","Device":"f210a113ed39f0c3","Footprint":"","PCB Layer":"Default","Symbol":"af54ad801a085bd4","Designator":"U1","Name":"BL_UART","Group ID":"","Channel ID":"$1I2","Reuse Block":"","DeviceName":"BL_UART","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"VDD","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"UART_TX","number":"2","net":"A_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"UART_RX","number":"3","net":"A_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}}},"designRule":{"trackPhysics":{"copperThickness1oz":{"name":"copperThickness1oz","isDefault":true,"unit":"mm","strokeValue":{"common":{"min":0.127,"max":2.54,"default":0.254}}},"copperThickness2oz":{"name":"copperThickness2oz","isDefault":false,"unit":"mm","strokeValue":{"common":{"min":0.203,"max":2.54,"default":0.254}}}},"netRule":{"+3V3":{"net":"+3V3","ruleMap":{"TrackPhysics":""}},"A_UART_TX":{"net":"A_UART_TX","ruleMap":{"TrackPhysics":""}},"A_UART_RX":{"net":"A_UART_RX","ruleMap":{"TrackPhysics":""}},"GND":{"net":"GND","ruleMap":{"TrackPhysics":""}}}},"differentialPair":{},"netClass":{},"equalLengthNetGroup":{},"differentialPairGroups":{}},"display":{"version":"2.0.0","components":{"gge1":{"props":{"Unique ID":"gge1","Add into BOM":"yes","Convert to PCB":"yes","Device":"8eeebf74139fb4f4","Footprint":"","PCB Layer":"Default","Symbol":"a6fb9e2a84d37cb7","Designator":"J2","Name":"BL_Header","Group ID":"","Channel ID":"$1I1","Reuse Block":"","DeviceName":"BL_Header","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"3V3","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"TX","number":"2","net":"B_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"RX","number":"3","net":"B_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}},"gge2":{"props":{"Unique ID":"gge2","Add into BOM":"yes","Convert to PCB":"yes","Device":"25292b7b5ee5c19e","Footprint":"","PCB Layer":"Default","Symbol":"47d5861ce297a19e","Designator":"U2","Name":"BL_UART","Group ID":"","Channel ID":"$1I2","Reuse Block":"","DeviceName":"BL_UART","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"VDD","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"UART_TX","number":"2","net":"B_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"UART_RX","number":"3","net":"B_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}}},"designRule":{"trackPhysics":{"copperThickness1oz":{"name":"copperThickness1oz","isDefault":true,"unit":"mm","strokeValue":{"common":{"min":0.127,"max":2.54,"default":0.254}}},"copperThickness2oz":{"name":"copperThickness2oz","isDefault":false,"unit":"mm","strokeValue":{"common":{"min":0.203,"max":2.54,"default":0.254}}}},"netRule":{"+3V3":{"net":"+3V3","ruleMap":{"TrackPhysics":""}},"B_UART_RX":{"net":"B_UART_RX","ruleMap":{"TrackPhysics":""}},"B_UART_TX":{"net":"B_UART_TX","ruleMap":{"TrackPhysics":""}},"GND":{"net":"GND","ruleMap":{"TrackPhysics":""}}}},"differentialPair":{},"netClass":{},"equalLengthNetGroup":{},"differentialPairGroups":{}},"display-v2":{"version":"2.0.0","components":{"gge1":{"props":{"Unique ID":"gge1","Add into BOM":"yes","Convert to PCB":"yes","Device":"dadbf5e3eb33325c","Footprint":"","PCB Layer":"Default","Symbol":"47b4db9628ca6b7a","Designator":"J2","Name":"BL_Header","Group ID":"","Channel ID":"$1I1","Reuse Block":"","DeviceName":"BL_Header","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"3V3","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"TX","number":"2","net":"B_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"RX","number":"3","net":"B_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}},"gge2":{"props":{"Unique ID":"gge2","Add into BOM":"yes","Convert to PCB":"yes","Device":"eefe7e3b7345cd61","Footprint":"","PCB Layer":"Default","Symbol":"e6a7fb440730d071","Designator":"U2","Name":"BL_UART","Group ID":"","Channel ID":"$1I2","Reuse Block":"","DeviceName":"BL_UART","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"VDD","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"UART_TX","number":"2","net":"B_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"UART_RX","number":"3","net":"B_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}}},"designRule":{"trackPhysics":{"copperThickness1oz":{"name":"copperThickness1oz","isDefault":true,"unit":"mm","strokeValue":{"common":{"min":0.127,"max":2.54,"default":0.254}}},"copperThickness2oz":{"name":"copperThickness2oz","isDefault":false,"unit":"mm","strokeValue":{"common":{"min":0.203,"max":2.54,"default":0.254}}}},"netRule":{"+3V3":{"net":"+3V3","ruleMap":{"TrackPhysics":""}},"B_UART_TX":{"net":"B_UART_TX","ruleMap":{"TrackPhysics":""}},"B_UART_RX":{"net":"B_UART_RX","ruleMap":{"TrackPhysics":""}},"GND":{"net":"GND","ruleMap":{"TrackPhysics":""}}}},"differentialPair":{},"netClass":{},"equalLengthNetGroup":{},"differentialPairGroups":{}},"mini":{"version":"2.0.0","components":{"gge1":{"props":{"Unique ID":"gge1","Add into BOM":"yes","Convert to PCB":"yes","Device":"89e9b735fcef1e56","Footprint":"","PCB Layer":"Default","Symbol":"590f71f53ebf31e9","Designator":"U1","Name":"ATMEGA328","Group ID":"","Channel ID":"$1I1","Reuse Block":"","DeviceName":"BL_mini_U1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"3":{"name":"GND@1","number":"3","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"VCC@1","number":"4","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}},"5":{"name":"AGND","number":"5","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"5"}},"6":{"name":"VCC@2","number":"6","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"6"}},"18":{"name":"AVCC","number":"18","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"18"}},"21":{"name":"GND@2","number":"21","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"21"}},"30":{"name":"PD0(RXD)","number":"30","net":"RXI","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"30"}},"31":{"name":"PD1(TXD)","number":"31","net":"TXO","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"31"}}}},"gge2":{"props":{"Unique ID":"gge2","Add into BOM":"yes","Convert to PCB":"yes","Device":"f9bdc8d41b173581","Footprint":"","PCB Layer":"Default","Symbol":"d3a5669a493e7e45","Designator":"JP1","Name":"FTDI Basic","Group ID":"","Channel ID":"$1I2","Reuse Block":"","DeviceName":"BL_mini_JP1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"DTR","number":"1","net":"DTR","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"RXI","number":"2","net":"TXO","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"TXO","number":"3","net":"RXI","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"VCC","number":"4","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}},"5":{"name":"CTS","number":"5","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"5"}},"6":{"name":"GND","number":"6","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"6"}}}},"gge3":{"props":{"Unique ID":"gge3","Add into BOM":"yes","Convert to PCB":"yes","Device":"a3cc7934a3c79cd8","Footprint":"","PCB Layer":"Default","Symbol":"49c39723d6aa10f8","Designator":"JP7","Name":"M12","Group ID":"","Channel ID":"$1I3","Reuse Block":"","DeviceName":"BL_mini_JP7","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"9":{"name":"9","number":"9","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"9"}},"11":{"name":"11","number":"11","net":"RXI","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"11"}},"12":{"name":"12","number":"12","net":"TXO","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"12"}}}},"gge4":{"props":{"Unique ID":"gge4","Add into BOM":"yes","Convert to PCB":"yes","Device":"1c3839f4e517647e","Footprint":"","PCB Layer":"Default","Symbol":"64c66fc188942f02","Designator":"C10","Name":"0.1uF","Group ID":"","Channel ID":"$1I4","Reuse Block":"","DeviceName":"BL_mini_C10","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"2","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge5":{"props":{"Unique ID":"gge5","Add into BOM":"yes","Convert to PCB":"yes","Device":"994995389898339e","Footprint":"","PCB Layer":"Default","Symbol":"bc17195acabb1c29","Designator":"C13","Name":"10uF","Group ID":"","Channel ID":"$1I5","Reuse Block":"","DeviceName":"BL_mini_C13","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"A":{"name":"+","number":"A","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"A"}},"C":{"name":"-","number":"C","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"C"}}}},"gge6":{"props":{"Unique ID":"gge6","Add into BOM":"yes","Convert to PCB":"yes","Device":"4ec503623a7143a9","Footprint":"","PCB Layer":"Default","Symbol":"21dd47ea509a2b18","Designator":"C3","Name":"0.1uF","Group ID":"","Channel ID":"$1I6","Reuse Block":"","DeviceName":"BL_mini_C3","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"2","number":"2","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge7":{"props":{"Unique ID":"gge7","Add into BOM":"yes","Convert to PCB":"yes","Device":"21d76593688cdeab","Footprint":"","PCB Layer":"Default","Symbol":"c533030e12d22616","Designator":"JP6","Name":"M12","Group ID":"","Channel ID":"$1I7","Reuse Block":"","DeviceName":"BL_mini_JP6","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"4":{"name":"4","number":"4","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}},"gge8":{"props":{"Unique ID":"gge8","Add into BOM":"yes","Convert to PCB":"yes","Device":"56c254f4ca2e8ff2","Footprint":"","PCB Layer":"Default","Symbol":"000dc942f55a0013","Designator":"S1","Name":"Reset","Group ID":"","Channel ID":"$1I8","Reuse Block":"","DeviceName":"BL_mini_S1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"1","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge9":{"props":{"Unique ID":"gge9","Add into BOM":"yes","Convert to PCB":"yes","Device":"bc8a6a7b9698c724","Footprint":"","PCB Layer":"Default","Symbol":"6d08e7287866f33e","Designator":"C1","Name":"0.1uF","Group ID":"","Channel ID":"$1I9","Reuse Block":"","DeviceName":"BL_mini_C1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}}}},"gge10":{"props":{"Unique ID":"gge10","Add into BOM":"yes","Convert to PCB":"yes","Device":"3bbf079c0497523e","Footprint":"","PCB Layer":"Default","Symbol":"d35b54edadec5da0","Designator":"C19","Name":"10uF","Group ID":"","Channel ID":"$1I10","Reuse Block":"","DeviceName":"BL_mini_C19","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"C":{"name":"-","number":"C","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"C"}}}},"gge11":{"props":{"Unique ID":"gge11","Add into BOM":"yes","Convert to PCB":"yes","Device":"461686645f71e4c4","Footprint":"","PCB Layer":"Default","Symbol":"c1fe7f3e563d6859","Designator":"C2","Name":"0.1uF","Group ID":"","Channel ID":"$1I11","Reuse Block":"","DeviceName":"BL_mini_C2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"DTR","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge12":{"props":{"Unique ID":"gge12","Add into BOM":"yes","Convert to PCB":"yes","Device":"b0cfba3e4d1de66e","Footprint":"","PCB Layer":"Default","Symbol":"770cdaa223c56948","Designator":"D3","Name":"Green","Group ID":"","Channel ID":"$1I12","Reuse Block":"","DeviceName":"BL_mini_D3","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"C":{"name":"C","number":"C","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"C"}}}},"gge13":{"props":{"Unique ID":"gge13","Add into BOM":"yes","Convert to PCB":"yes","Device":"c12f0b188c949b1c","Footprint":"","PCB Layer":"Default","Symbol":"58f1631ef7445e31","Designator":"Q1","Name":"8/16/20MHz","Group ID":"","Channel ID":"$1I13","Reuse Block":"","DeviceName":"BL_mini_Q1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge14":{"props":{"Unique ID":"gge14","Add into BOM":"yes","Convert to PCB":"yes","Device":"d4a5c7878939454d","Footprint":"","PCB Layer":"Default","Symbol":"e4b98b419f687bab","Designator":"R1","Name":"RESISTOR","Group ID":"","Channel ID":"$1I14","Reuse Block":"","DeviceName":"BL_mini_R1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge15":{"props":{"Unique ID":"gge15","Add into BOM":"yes","Convert to PCB":"yes","Device":"c9354274954cee7d","Footprint":"","PCB Layer":"Default","Symbol":"311037c6c347430f","Designator":"R11","Name":"10K","Group ID":"","Channel ID":"$1I15","Reuse Block":"","DeviceName":"BL_mini_R11","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}}}},"gge16":{"props":{"Unique ID":"gge16","Add into BOM":"yes","Convert to PCB":"yes","Device":"a379f7b79e6ff967","Footprint":"","PCB Layer":"Default","Symbol":"3c8002ac3809b3f9","Designator":"R2","Name":"10K","Group ID":"","Channel ID":"$1I16","Reuse Block":"","DeviceName":"BL_mini_R2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge17":{"props":{"Unique ID":"gge17","Add into BOM":"yes","Convert to PCB":"yes","Device":"5d21d9f8871f1659","Footprint":"","PCB Layer":"Default","Symbol":"5601176051ac7bbf","Designator":"R3","Name":"RESISTOR","Group ID":"","Channel ID":"$1I17","Reuse Block":"","DeviceName":"BL_mini_R3","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge18":{"props":{"Unique ID":"gge18","Add into BOM":"yes","Convert to PCB":"yes","Device":"7db963583a4b3f31","Footprint":"","PCB Layer":"Default","Symbol":"001272c0918d84ce","Designator":"SJ1","Name":"SOLDERJUMPER","Group ID":"","Channel ID":"$1I18","Reuse Block":"","DeviceName":"BL_mini_SJ1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge19":{"props":{"Unique ID":"gge19","Add into BOM":"yes","Convert to PCB":"yes","Device":"02e57696b550d309","Footprint":"","PCB Layer":"Default","Symbol":"62d7b628efa88b18","Designator":"U2","Name":"MIC5205","Group ID":"","Channel ID":"$1I19","Reuse Block":"","DeviceName":"BL_mini_U2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"GND","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}}},"designRule":{"trackPhysics":{"copperThickness1oz":{"name":"copperThickness1oz","isDefault":true,"unit":"mm","strokeValue":{"common":{"min":0.127,"max":2.54,"default":0.254}}},"copperThickness2oz":{"name":"copperThickness2oz","isDefault":false,"unit":"mm","strokeValue":{"common":{"min":0.203,"max":2.54,"default":0.254}}}},"netRule":{"GND":{"net":"GND","ruleMap":{"TrackPhysics":""}},"VCC":{"net":"VCC","ruleMap":{"TrackPhysics":""}},"RXI":{"net":"RXI","ruleMap":{"TrackPhysics":""}},"TXO":{"net":"TXO","ruleMap":{"TrackPhysics":""}},"DTR":{"net":"DTR","ruleMap":{"TrackPhysics":""}}}},"differentialPair":{},"netClass":{},"equalLengthNetGroup":{},"differentialPairGroups":{}},"ftdi":{"version":"2.0.0","components":{"gge1":{"props":{"Unique ID":"gge1","Add into BOM":"yes","Convert to PCB":"yes","Device":"45f688eb97d31d14","Footprint":"","PCB Layer":"Default","Symbol":"7faf221d52e76f94","Designator":"U1","Name":"FT232RL","Group ID":"","Channel ID":"$1I1","Reuse Block":"","DeviceName":"BL_ftdi_U1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"TXD","number":"1","net":"TXO","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"DTR","number":"2","net":"DTR","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"4":{"name":"VCCIO","number":"4","net":"POWER","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}},"5":{"name":"RXD","number":"5","net":"RXI","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"5"}},"7":{"name":"GND7","number":"7","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"7"}},"11":{"name":"CTS","number":"11","net":"CTS","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"11"}},"18":{"name":"GND18","number":"18","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"18"}},"21":{"name":"GND21","number":"21","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"21"}},"25":{"name":"AGND","number":"25","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"25"}},"26":{"name":"TEST","number":"26","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"26"}}}},"gge2":{"props":{"Unique ID":"gge2","Add into BOM":"yes","Convert to PCB":"yes","Device":"5799d8cd9ca81fd0","Footprint":"","PCB Layer":"Default","Symbol":"fec2737f3f33a512","Designator":"JP1","Name":"M06","Group ID":"","Channel ID":"$1I2","Reuse Block":"","DeviceName":"BL_ftdi_JP1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"2","number":"2","net":"CTS","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"3","number":"3","net":"POWER","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"4","number":"4","net":"TXO","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}},"5":{"name":"5","number":"5","net":"RXI","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"5"}},"6":{"name":"6","number":"6","net":"DTR","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"6"}}}},"gge3":{"props":{"Unique ID":"gge3","Add into BOM":"yes","Convert to PCB":"yes","Device":"30cb1b6b415de6e2","Footprint":"","PCB Layer":"Default","Symbol":"3947cb15b468a19c","Designator":"C1","Name":"0.1uF","Group ID":"","Channel ID":"$1I3","Reuse Block":"","DeviceName":"BL_ftdi_C1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge4":{"props":{"Unique ID":"gge4","Add into BOM":"yes","Convert to PCB":"yes","Device":"960c9b14e859f510","Footprint":"","PCB Layer":"Default","Symbol":"c68ac29cd1aac928","Designator":"C2","Name":"0.1uF","Group ID":"","Channel ID":"$1I4","Reuse Block":"","DeviceName":"BL_ftdi_C2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge5":{"props":{"Unique ID":"gge5","Add into BOM":"yes","Convert to PCB":"yes","Device":"71e6893f01aaeb96","Footprint":"","PCB Layer":"Default","Symbol":"9b03cd450967f5d3","Designator":"C5","Name":"10uF","Group ID":"","Channel ID":"$1I5","Reuse Block":"","DeviceName":"BL_ftdi_C5","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"C":{"name":"-","number":"C","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"C"}}}},"gge6":{"props":{"Unique ID":"gge6","Add into BOM":"yes","Convert to PCB":"yes","Device":"1a3c1bc317f6bf87","Footprint":"","PCB Layer":"Default","Symbol":"0891d9b651d33697","Designator":"SJ2","Name":"SOLDERJUMPER_2WAY","Group ID":"","Channel ID":"$1I6","Reuse Block":"","DeviceName":"BL_ftdi_SJ2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"POWER","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge7":{"props":{"Unique ID":"gge7","Add into BOM":"yes","Convert to PCB":"yes","Device":"0ff9177aabd685cf","Footprint":"","PCB Layer":"Default","Symbol":"a7613bd7c8a62d1c","Designator":"X2","Name":"USB","Group ID":"","Channel ID":"$1I7","Reuse Block":"","DeviceName":"BL_ftdi_X2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"GND":{"name":"GND","number":"GND","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"GND"}}}}},"designRule":{"trackPhysics":{"copperThickness1oz":{"name":"copperThickness1oz","isDefault":true,"unit":"mm","strokeValue":{"common":{"min":0.127,"max":2.54,"default":0.254}}},"copperThickness2oz":{"name":"copperThickness2oz","isDefault":false,"unit":"mm","strokeValue":{"common":{"min":0.203,"max":2.54,"default":0.254}}}},"netRule":{"TXO":{"net":"TXO","ruleMap":{"TrackPhysics":""}},"DTR":{"net":"DTR","ruleMap":{"TrackPhysics":""}},"POWER":{"net":"POWER","ruleMap":{"TrackPhysics":""}},"RXI":{"net":"RXI","ruleMap":{"TrackPhysics":""}},"GND":{"net":"GND","ruleMap":{"TrackPhysics":""}},"CTS":{"net":"CTS","ruleMap":{"TrackPhysics":""}}}},"differentialPair":{},"netClass":{},"equalLengthNetGroup":{},"differentialPairGroups":{}}};
+<script>const EXAMPLES={"controller":{"version":"2.0.0","components":{"gge1":{"props":{"Unique ID":"gge1","Add into BOM":"yes","Convert to PCB":"yes","Device":"0e6a5e6e6c648bf8","Footprint":"","PCB Layer":"Default","Symbol":"03b02d138f198c37","Designator":"J1","Name":"BL_Header","Group ID":"","Channel ID":"$1I1","Reuse Block":"","DeviceName":"BL_Header","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"3V3","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"TX","number":"2","net":"A_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"RX","number":"3","net":"A_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}},"gge2":{"props":{"Unique ID":"gge2","Add into BOM":"yes","Convert to PCB":"yes","Device":"f210a113ed39f0c3","Footprint":"","PCB Layer":"Default","Symbol":"af54ad801a085bd4","Designator":"U1","Name":"BL_UART","Group ID":"","Channel ID":"$1I2","Reuse Block":"","DeviceName":"BL_UART","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"VDD","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"UART_TX","number":"2","net":"A_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"UART_RX","number":"3","net":"A_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}}},"designRule":{"trackPhysics":{"copperThickness1oz":{"name":"copperThickness1oz","isDefault":true,"unit":"mm","strokeValue":{"common":{"min":0.127,"max":2.54,"default":0.254}}},"copperThickness2oz":{"name":"copperThickness2oz","isDefault":false,"unit":"mm","strokeValue":{"common":{"min":0.203,"max":2.54,"default":0.254}}}},"netRule":{"+3V3":{"net":"+3V3","ruleMap":{"TrackPhysics":""}},"A_UART_TX":{"net":"A_UART_TX","ruleMap":{"TrackPhysics":""}},"A_UART_RX":{"net":"A_UART_RX","ruleMap":{"TrackPhysics":""}},"GND":{"net":"GND","ruleMap":{"TrackPhysics":""}}}},"differentialPair":{},"netClass":{},"equalLengthNetGroup":{},"differentialPairGroups":{}},"display":{"version":"2.0.0","components":{"gge1":{"props":{"Unique ID":"gge1","Add into BOM":"yes","Convert to PCB":"yes","Device":"8eeebf74139fb4f4","Footprint":"","PCB Layer":"Default","Symbol":"a6fb9e2a84d37cb7","Designator":"J2","Name":"BL_Header","Group ID":"","Channel ID":"$1I1","Reuse Block":"","DeviceName":"BL_Header","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"3V3","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"TX","number":"2","net":"B_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"RX","number":"3","net":"B_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}},"gge2":{"props":{"Unique ID":"gge2","Add into BOM":"yes","Convert to PCB":"yes","Device":"25292b7b5ee5c19e","Footprint":"","PCB Layer":"Default","Symbol":"47d5861ce297a19e","Designator":"U2","Name":"BL_UART","Group ID":"","Channel ID":"$1I2","Reuse Block":"","DeviceName":"BL_UART","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"VDD","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"UART_TX","number":"2","net":"B_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"UART_RX","number":"3","net":"B_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}}},"designRule":{"trackPhysics":{"copperThickness1oz":{"name":"copperThickness1oz","isDefault":true,"unit":"mm","strokeValue":{"common":{"min":0.127,"max":2.54,"default":0.254}}},"copperThickness2oz":{"name":"copperThickness2oz","isDefault":false,"unit":"mm","strokeValue":{"common":{"min":0.203,"max":2.54,"default":0.254}}}},"netRule":{"+3V3":{"net":"+3V3","ruleMap":{"TrackPhysics":""}},"B_UART_RX":{"net":"B_UART_RX","ruleMap":{"TrackPhysics":""}},"B_UART_TX":{"net":"B_UART_TX","ruleMap":{"TrackPhysics":""}},"GND":{"net":"GND","ruleMap":{"TrackPhysics":""}}}},"differentialPair":{},"netClass":{},"equalLengthNetGroup":{},"differentialPairGroups":{}},"display-v2":{"version":"2.0.0","components":{"gge1":{"props":{"Unique ID":"gge1","Add into BOM":"yes","Convert to PCB":"yes","Device":"dadbf5e3eb33325c","Footprint":"","PCB Layer":"Default","Symbol":"47b4db9628ca6b7a","Designator":"J2","Name":"BL_Header","Group ID":"","Channel ID":"$1I1","Reuse Block":"","DeviceName":"BL_Header","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"3V3","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"TX","number":"2","net":"B_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"RX","number":"3","net":"B_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}},"gge2":{"props":{"Unique ID":"gge2","Add into BOM":"yes","Convert to PCB":"yes","Device":"eefe7e3b7345cd61","Footprint":"","PCB Layer":"Default","Symbol":"e6a7fb440730d071","Designator":"U2","Name":"BL_UART","Group ID":"","Channel ID":"$1I2","Reuse Block":"","DeviceName":"BL_UART","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"VDD","number":"1","net":"+3V3","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"UART_TX","number":"2","net":"B_UART_TX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"UART_RX","number":"3","net":"B_UART_RX","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"GND","number":"4","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}}},"designRule":{"trackPhysics":{"copperThickness1oz":{"name":"copperThickness1oz","isDefault":true,"unit":"mm","strokeValue":{"common":{"min":0.127,"max":2.54,"default":0.254}}},"copperThickness2oz":{"name":"copperThickness2oz","isDefault":false,"unit":"mm","strokeValue":{"common":{"min":0.203,"max":2.54,"default":0.254}}}},"netRule":{"+3V3":{"net":"+3V3","ruleMap":{"TrackPhysics":""}},"B_UART_TX":{"net":"B_UART_TX","ruleMap":{"TrackPhysics":""}},"B_UART_RX":{"net":"B_UART_RX","ruleMap":{"TrackPhysics":""}},"GND":{"net":"GND","ruleMap":{"TrackPhysics":""}}}},"differentialPair":{},"netClass":{},"equalLengthNetGroup":{},"differentialPairGroups":{}},"mini":{"version":"2.0.0","components":{"gge1":{"props":{"Unique ID":"gge1","Add into BOM":"yes","Convert to PCB":"yes","Device":"89e9b735fcef1e56","Footprint":"","PCB Layer":"Default","Symbol":"590f71f53ebf31e9","Designator":"U1","Name":"ATMEGA328","Group ID":"","Channel ID":"$1I1","Reuse Block":"","DeviceName":"BL_mini_U1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"3":{"name":"GND@1","number":"3","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"VCC@1","number":"4","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}},"5":{"name":"AGND","number":"5","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"5"}},"6":{"name":"VCC@2","number":"6","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"6"}},"18":{"name":"AVCC","number":"18","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"18"}},"21":{"name":"GND@2","number":"21","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"21"}},"30":{"name":"PD0(RXD)","number":"30","net":"RXI","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"30"}},"31":{"name":"PD1(TXD)","number":"31","net":"TXO","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"31"}}}},"gge2":{"props":{"Unique ID":"gge2","Add into BOM":"yes","Convert to PCB":"yes","Device":"f9bdc8d41b173581","Footprint":"","PCB Layer":"Default","Symbol":"d3a5669a493e7e45","Designator":"JP1","Name":"FTDI Basic","Group ID":"","Channel ID":"$1I2","Reuse Block":"","DeviceName":"BL_mini_JP1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"DTR","number":"1","net":"DTR","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"RXI","number":"2","net":"TXO","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"TXO","number":"3","net":"RXI","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"VCC","number":"4","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}},"5":{"name":"CTS","number":"5","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"5"}},"6":{"name":"GND","number":"6","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"6"}}}},"gge3":{"props":{"Unique ID":"gge3","Add into BOM":"yes","Convert to PCB":"yes","Device":"a3cc7934a3c79cd8","Footprint":"","PCB Layer":"Default","Symbol":"49c39723d6aa10f8","Designator":"JP7","Name":"M12","Group ID":"","Channel ID":"$1I3","Reuse Block":"","DeviceName":"BL_mini_JP7","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"9":{"name":"9","number":"9","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"9"}},"11":{"name":"11","number":"11","net":"RXI","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"11"}},"12":{"name":"12","number":"12","net":"TXO","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"12"}}}},"gge4":{"props":{"Unique ID":"gge4","Add into BOM":"yes","Convert to PCB":"yes","Device":"1c3839f4e517647e","Footprint":"","PCB Layer":"Default","Symbol":"64c66fc188942f02","Designator":"C10","Name":"0.1uF","Group ID":"","Channel ID":"$1I4","Reuse Block":"","DeviceName":"BL_mini_C10","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"2","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge5":{"props":{"Unique ID":"gge5","Add into BOM":"yes","Convert to PCB":"yes","Device":"994995389898339e","Footprint":"","PCB Layer":"Default","Symbol":"bc17195acabb1c29","Designator":"C13","Name":"10uF","Group ID":"","Channel ID":"$1I5","Reuse Block":"","DeviceName":"BL_mini_C13","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"A":{"name":"+","number":"A","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"A"}},"C":{"name":"-","number":"C","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"C"}}}},"gge6":{"props":{"Unique ID":"gge6","Add into BOM":"yes","Convert to PCB":"yes","Device":"4ec503623a7143a9","Footprint":"","PCB Layer":"Default","Symbol":"21dd47ea509a2b18","Designator":"C3","Name":"0.1uF","Group ID":"","Channel ID":"$1I6","Reuse Block":"","DeviceName":"BL_mini_C3","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"2","number":"2","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge7":{"props":{"Unique ID":"gge7","Add into BOM":"yes","Convert to PCB":"yes","Device":"21d76593688cdeab","Footprint":"","PCB Layer":"Default","Symbol":"c533030e12d22616","Designator":"JP6","Name":"M12","Group ID":"","Channel ID":"$1I7","Reuse Block":"","DeviceName":"BL_mini_JP6","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"4":{"name":"4","number":"4","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}}}},"gge8":{"props":{"Unique ID":"gge8","Add into BOM":"yes","Convert to PCB":"yes","Device":"56c254f4ca2e8ff2","Footprint":"","PCB Layer":"Default","Symbol":"000dc942f55a0013","Designator":"S1","Name":"Reset","Group ID":"","Channel ID":"$1I8","Reuse Block":"","DeviceName":"BL_mini_S1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"1","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge9":{"props":{"Unique ID":"gge9","Add into BOM":"yes","Convert to PCB":"yes","Device":"bc8a6a7b9698c724","Footprint":"","PCB Layer":"Default","Symbol":"6d08e7287866f33e","Designator":"C1","Name":"0.1uF","Group ID":"","Channel ID":"$1I9","Reuse Block":"","DeviceName":"BL_mini_C1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}}}},"gge10":{"props":{"Unique ID":"gge10","Add into BOM":"yes","Convert to PCB":"yes","Device":"3bbf079c0497523e","Footprint":"","PCB Layer":"Default","Symbol":"d35b54edadec5da0","Designator":"C19","Name":"10uF","Group ID":"","Channel ID":"$1I10","Reuse Block":"","DeviceName":"BL_mini_C19","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"C":{"name":"-","number":"C","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"C"}}}},"gge11":{"props":{"Unique ID":"gge11","Add into BOM":"yes","Convert to PCB":"yes","Device":"461686645f71e4c4","Footprint":"","PCB Layer":"Default","Symbol":"c1fe7f3e563d6859","Designator":"C2","Name":"0.1uF","Group ID":"","Channel ID":"$1I11","Reuse Block":"","DeviceName":"BL_mini_C2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"DTR","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge12":{"props":{"Unique ID":"gge12","Add into BOM":"yes","Convert to PCB":"yes","Device":"b0cfba3e4d1de66e","Footprint":"","PCB Layer":"Default","Symbol":"770cdaa223c56948","Designator":"D3","Name":"Green","Group ID":"","Channel ID":"$1I12","Reuse Block":"","DeviceName":"BL_mini_D3","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"C":{"name":"C","number":"C","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"C"}}}},"gge13":{"props":{"Unique ID":"gge13","Add into BOM":"yes","Convert to PCB":"yes","Device":"c12f0b188c949b1c","Footprint":"","PCB Layer":"Default","Symbol":"58f1631ef7445e31","Designator":"Q1","Name":"8/16/20MHz","Group ID":"","Channel ID":"$1I13","Reuse Block":"","DeviceName":"BL_mini_Q1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge14":{"props":{"Unique ID":"gge14","Add into BOM":"yes","Convert to PCB":"yes","Device":"d4a5c7878939454d","Footprint":"","PCB Layer":"Default","Symbol":"e4b98b419f687bab","Designator":"R1","Name":"RESISTOR","Group ID":"","Channel ID":"$1I14","Reuse Block":"","DeviceName":"BL_mini_R1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge15":{"props":{"Unique ID":"gge15","Add into BOM":"yes","Convert to PCB":"yes","Device":"c9354274954cee7d","Footprint":"","PCB Layer":"Default","Symbol":"311037c6c347430f","Designator":"R11","Name":"10K","Group ID":"","Channel ID":"$1I15","Reuse Block":"","DeviceName":"BL_mini_R11","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}}}},"gge16":{"props":{"Unique ID":"gge16","Add into BOM":"yes","Convert to PCB":"yes","Device":"a379f7b79e6ff967","Footprint":"","PCB Layer":"Default","Symbol":"3c8002ac3809b3f9","Designator":"R2","Name":"10K","Group ID":"","Channel ID":"$1I16","Reuse Block":"","DeviceName":"BL_mini_R2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge17":{"props":{"Unique ID":"gge17","Add into BOM":"yes","Convert to PCB":"yes","Device":"5d21d9f8871f1659","Footprint":"","PCB Layer":"Default","Symbol":"5601176051ac7bbf","Designator":"R3","Name":"RESISTOR","Group ID":"","Channel ID":"$1I17","Reuse Block":"","DeviceName":"BL_mini_R3","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge18":{"props":{"Unique ID":"gge18","Add into BOM":"yes","Convert to PCB":"yes","Device":"7db963583a4b3f31","Footprint":"","PCB Layer":"Default","Symbol":"001272c0918d84ce","Designator":"SJ1","Name":"SOLDERJUMPER","Group ID":"","Channel ID":"$1I18","Reuse Block":"","DeviceName":"BL_mini_SJ1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"VCC","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge19":{"props":{"Unique ID":"gge19","Add into BOM":"yes","Convert to PCB":"yes","Device":"02e57696b550d309","Footprint":"","PCB Layer":"Default","Symbol":"62d7b628efa88b18","Designator":"U2","Name":"MIC5205","Group ID":"","Channel ID":"$1I19","Reuse Block":"","DeviceName":"BL_mini_U2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"GND","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}}},"designRule":{"trackPhysics":{"copperThickness1oz":{"name":"copperThickness1oz","isDefault":true,"unit":"mm","strokeValue":{"common":{"min":0.127,"max":2.54,"default":0.254}}},"copperThickness2oz":{"name":"copperThickness2oz","isDefault":false,"unit":"mm","strokeValue":{"common":{"min":0.203,"max":2.54,"default":0.254}}}},"netRule":{"GND":{"net":"GND","ruleMap":{"TrackPhysics":""}},"VCC":{"net":"VCC","ruleMap":{"TrackPhysics":""}},"RXI":{"net":"RXI","ruleMap":{"TrackPhysics":""}},"TXO":{"net":"TXO","ruleMap":{"TrackPhysics":""}},"DTR":{"net":"DTR","ruleMap":{"TrackPhysics":""}}}},"differentialPair":{},"netClass":{},"equalLengthNetGroup":{},"differentialPairGroups":{}},"ftdi":{"version":"2.0.0","components":{"gge1":{"props":{"Unique ID":"gge1","Add into BOM":"yes","Convert to PCB":"yes","Device":"45f688eb97d31d14","Footprint":"","PCB Layer":"Default","Symbol":"7faf221d52e76f94","Designator":"U1","Name":"FT232RL","Group ID":"","Channel ID":"$1I1","Reuse Block":"","DeviceName":"BL_ftdi_U1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"TXD","number":"1","net":"TXO","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"DTR","number":"2","net":"DTR","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"4":{"name":"VCCIO","number":"4","net":"POWER","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}},"5":{"name":"RXD","number":"5","net":"RXI","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"5"}},"7":{"name":"GND7","number":"7","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"7"}},"11":{"name":"CTS","number":"11","net":"CTS","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"11"}},"18":{"name":"GND18","number":"18","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"18"}},"21":{"name":"GND21","number":"21","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"21"}},"25":{"name":"AGND","number":"25","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"25"}},"26":{"name":"TEST","number":"26","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"26"}}}},"gge2":{"props":{"Unique ID":"gge2","Add into BOM":"yes","Convert to PCB":"yes","Device":"5799d8cd9ca81fd0","Footprint":"","PCB Layer":"Default","Symbol":"fec2737f3f33a512","Designator":"JP1","Name":"M06","Group ID":"","Channel ID":"$1I2","Reuse Block":"","DeviceName":"BL_ftdi_JP1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"1":{"name":"1","number":"1","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"1"}},"2":{"name":"2","number":"2","net":"CTS","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}},"3":{"name":"3","number":"3","net":"POWER","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"3"}},"4":{"name":"4","number":"4","net":"TXO","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"4"}},"5":{"name":"5","number":"5","net":"RXI","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"5"}},"6":{"name":"6","number":"6","net":"DTR","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"6"}}}},"gge3":{"props":{"Unique ID":"gge3","Add into BOM":"yes","Convert to PCB":"yes","Device":"30cb1b6b415de6e2","Footprint":"","PCB Layer":"Default","Symbol":"3947cb15b468a19c","Designator":"C1","Name":"0.1uF","Group ID":"","Channel ID":"$1I3","Reuse Block":"","DeviceName":"BL_ftdi_C1","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge4":{"props":{"Unique ID":"gge4","Add into BOM":"yes","Convert to PCB":"yes","Device":"960c9b14e859f510","Footprint":"","PCB Layer":"Default","Symbol":"c68ac29cd1aac928","Designator":"C2","Name":"0.1uF","Group ID":"","Channel ID":"$1I4","Reuse Block":"","DeviceName":"BL_ftdi_C2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge5":{"props":{"Unique ID":"gge5","Add into BOM":"yes","Convert to PCB":"yes","Device":"71e6893f01aaeb96","Footprint":"","PCB Layer":"Default","Symbol":"9b03cd450967f5d3","Designator":"C5","Name":"10uF","Group ID":"","Channel ID":"$1I5","Reuse Block":"","DeviceName":"BL_ftdi_C5","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"C":{"name":"-","number":"C","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"C"}}}},"gge6":{"props":{"Unique ID":"gge6","Add into BOM":"yes","Convert to PCB":"yes","Device":"1a3c1bc317f6bf87","Footprint":"","PCB Layer":"Default","Symbol":"0891d9b651d33697","Designator":"SJ2","Name":"SOLDERJUMPER_2WAY","Group ID":"","Channel ID":"$1I6","Reuse Block":"","DeviceName":"BL_ftdi_SJ2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"2":{"name":"2","number":"2","net":"POWER","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"2"}}}},"gge7":{"props":{"Unique ID":"gge7","Add into BOM":"yes","Convert to PCB":"yes","Device":"0ff9177aabd685cf","Footprint":"","PCB Layer":"Default","Symbol":"a7613bd7c8a62d1c","Designator":"X2","Name":"USB","Group ID":"","Channel ID":"$1I7","Reuse Block":"","DeviceName":"BL_ftdi_X2","FootprintName":""},"altLibs":{"devices":[],"footprints":[]},"pinInfoMap":{"GND":{"name":"GND","number":"GND","net":"GND","pinClass":"","pinDifferentialPairClass":"","props":{"Pin Number":"GND"}}}}},"designRule":{"trackPhysics":{"copperThickness1oz":{"name":"copperThickness1oz","isDefault":true,"unit":"mm","strokeValue":{"common":{"min":0.127,"max":2.54,"default":0.254}}},"copperThickness2oz":{"name":"copperThickness2oz","isDefault":false,"unit":"mm","strokeValue":{"common":{"min":0.203,"max":2.54,"default":0.254}}}},"netRule":{"TXO":{"net":"TXO","ruleMap":{"TrackPhysics":""}},"DTR":{"net":"DTR","ruleMap":{"TrackPhysics":""}},"POWER":{"net":"POWER","ruleMap":{"TrackPhysics":""}},"RXI":{"net":"RXI","ruleMap":{"TrackPhysics":""}},"GND":{"net":"GND","ruleMap":{"TrackPhysics":""}},"CTS":{"net":"CTS","ruleMap":{"TrackPhysics":""}}}},"differentialPair":{},"netClass":{},"equalLengthNetGroup":{},"differentialPairGroups":{}},"uext":{"ref":"UEXT1","title":"ESP32-EVB Rev L · UEXT1","previousHints":{"5":"RX","6":"RX","7":"RX","9":"TX","10":"TX"},"components":{"UEXT1":{"pins":{"1":"Net-(C5-Pad2)","2":"GND","3":"/GPIO4/U1TXD","4":"Net-(D5-K)","5":"/GPIO16/I2C-SCL","6":"/GPIO13/I2C-SDA","7":"/GPIO15/HS2_CMD","8":"/GPIO2/HS2_DATA0","9":"/GPIO14/HS2_CLK","10":"/GPIO17/SPI_CS"}},"U3":{"pins":{"13":{"net":"/GPIO14/HS2_CLK","name":"GPIO14/ADC2_CH6/TOUCH6/RTC_GPIO16/MTMS/HSPICLK/HS2_CLK/SD_CLK/EMAC_TXD2"},"16":{"net":"/GPIO13/I2C-SDA","name":"GPIO13/ADC2_CH4/TOUCH4/RTC_GPIO14/MTCK/HSPID/HS2_DATA3/SD_DATA3/EMAC_RX_ER"},"23":{"net":"/GPIO15/HS2_CMD","name":"GPIO15/ADC2_CH3/TOUCH3/MTDO/HSPICS0/RTC_GPIO13/HS2_CMD/SD_CMD/EMAC_RXD3"},"24":{"net":"/GPIO2/HS2_DATA0","name":"GPIO2/ADC2_CH2/TOUCH2/RTC_GPIO12/HSPIWP/HS2_DATA0/SD_DATA0"},"26":{"net":"/GPIO4/U1TXD","name":"GPIO4/ADC2_CH0/TOUCH0/RTC_GPIO10/HSPIHD/HS2_DATA1/SD_DATA1/EMAC_TX_ER"},"27":{"net":"/GPIO16/I2C-SCL","name":"GPIO16/HS1_DATA4/U2RXD/EMAC_CLK_OUT"},"28":{"net":"/GPIO17/SPI_CS","name":"GPIO17/HS1_DATA5/U2TXD/EMAC_CLK_OUT_180"}}},"EXT1":{"pins":{"3":"/GPIO2/HS2_DATA0","5":"/GPIO4/U1TXD","14":"/GPIO13/I2C-SDA","15":"/GPIO14/HS2_CLK","16":"/GPIO15/HS2_CMD","17":"/GPIO16/I2C-SCL","18":"/GPIO17/SPI_CS"}},"U10":{"pins":{"1":{"net":"/GPIO2/HS2_DATA0","name":"A1"}}},"MICRO_SD1":{"pins":{"3":{"net":"/GPIO15/HS2_CMD","name":"CMD/DI"}}},"D5":{"pins":{"1":{"net":"Net-(D5-K)","name":"K"}}},"L1":{"pins":{"2":"Net-(C5-Pad2)"}},"U1":{"pins":{"2":{"net":"GND","name":"GND"}}},"U2":{"pins":{"1":{"net":"GND","name":"GND"}}},"R18":{"pins":{"2":"/GPIO16/I2C-SCL"}},"R21":{"pins":{"2":"/GPIO13/I2C-SDA"}},"R29":{"pins":{"2":"/GPIO15/HS2_CMD"}},"R16":{"pins":{"1":"/GPIO2/HS2_DATA0"}},"R43":{"pins":{"1":"/GPIO14/HS2_CLK"}},"R22":{"pins":{"2":"/GPIO17/SPI_CS"}}}},"micromod":{"title":"MicroMod SAMD51 · J2","ref":"J2","components":{"J2":{"pins":{"1":"GND","17":"TXO","19":"RXI"}},"U2":{"pins":{"7":{"net":"GND","name":"GND"},"59":{"net":"RXI","name":"PB30(SER5_1)"},"60":{"net":"TXO","name":"PB31(SER5_0)"}}}},"references":{"17":{"sheet":"TX","firmware":"RX"},"19":{"sheet":"RX","firmware":"TX"}}}};
 /* BoardLink. All IDs in a cable are physical pin numbers, scoped by board. */
 (function (root) {
   'use strict'
@@ -124,13 +177,85 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
     const excerpt=['mini','ftdi'].includes(data.sparkfun)||comps.some(c=>/^BL_(mini|ftdi)_JP1$/.test(c.name))
     return {comps,nets,synthetic,excerpt}
   }
-  function guess(s){
-    s=s.toUpperCase()
-    const hints=[]
-    if(/(^|[^A-Z])(?:U?S?ART\d*[_-]?)?TX[DO]?\d*(?![A-Z])/.test(s)) hints.push('TX')
-    if(/(^|[^A-Z])(?:U?S?ART\d*[_-]?)?RX[DI]?\d*(?![A-Z])/.test(s)) hints.push('RX')
-    if(/^(?:[AD]?GND|0V|VSS)$/.test(s)) hints.push('GND')
-    return hints.length===1?hints[0]:'?'
+  // A direction is a whole UART function, never a substring of EMAC_TX,
+  // CLK_RX, CAN_TX etc. A multiplexed GPIO needs a separate use decision.
+  function uart(label,allowShort=false){
+    const m=label.match(/^(?:(?:LPUART|USART|UART)\d*[_-]?|(U\d+)[_-]?)?(TX[DO]?|RX[DI]?)\d*$/i)
+    return m&&(!m[1]||allowShort)?m[2].slice(0,2).toUpperCase():'?'
+  }
+  function netClue(net){
+    const parts=net.split('/').filter(t=>signal(uart(t,true)))
+    return parts.length===1?{label:parts[0],direction:uart(parts[0],true)}:null
+  }
+  const ground=net=>/^(?:[AD]?GND|0V|VSS)$/i.test(net)
+  const generic=/^(?:P[A-Z]\d+|GPIO[_-]?\d+|IO\d+)(?=$|[\/_,\s.(|:-])/i
+  function chipFunction(name,net){
+    const simple=uart(name)
+    if(signal(simple))return {direction:simple}
+    // Some EAGLE symbols use PD1(TXD). Require a matching, explicit
+    // signal net as well as the single port alias. Lists stay undecided.
+    const alias=name.match(/^P[A-Z]\d+\((TXD|RXD)\)$/i)
+    if(alias&&netClue(net)?.direction===uart(alias[1]))return {direction:uart(alias[1])}
+    return {direction:'?',configurable:generic.test(name)||/^U\d+[_-]?(?:TXD?|RXD?)$/i.test(name)}
+  }
+  function pinStamp(p){
+    // Stable across sorting, cable previews and edits to the board title.
+    const points=(p.contacts||p.trace.map(legacyContact)).map(t=>JSON.stringify([t.ref,t.id,t.label]))
+    return JSON.stringify([p.id,p.label,p.net,points.sort(),p.extra||0])
+  }
+  function expired(p,ref){
+    const d=p.decision
+    return !!d&&(d.stamp!==pinStamp(p)||(ref!==undefined&&d.ref!==ref)||d.role!==p.role)
+  }
+  function bind(b,p,via){
+    p.decision={via,ref:b.ref,role:p.role,stamp:pinStamp(p)}
+    p.hint=suggestion(p)
+  }
+  function chooseRole(b,p,role,via='manual'){
+    need(Object.hasOwn(roles,role),'未知引脚类型')
+    if(via==='hint')need(role!=='?'&&role===suggestion(p),'该针脚需要人工确认')
+    p.role=role
+    delete p.confirmation
+    delete p.review
+    bind(b,p,via)
+  }
+  function confirm(b,p,note){
+    const text=str(note)
+    need(text.length<=120&&signal(p.role)&&!expired(p,b.ref)&&!p.review,'请重新选择方向并填写复用依据')
+    if(text)p.confirmation={role:p.role,note:text}
+    else delete p.confirmation
+    bind(b,p,'manual')
+  }
+  const sources={sheet:'引脚表',firmware:'板包'}
+  function setReference(b,p,source,role){
+    need(Object.hasOwn(sources,source)&&(role===''||signal(role)),'无效的方向资料')
+    need(!expired(p,b.ref),'原确认已过期，请重新核对')
+    p.references={...p.references}
+    if(role)p.references[source]=role
+    else delete p.references[source]
+    if(!Object.keys(p.references).length)delete p.references
+    delete p.confirmation
+    bind(b,p,p.decision?.via||'manual')
+  }
+  function evidence(p){
+    const facts=[],net=netClue(p.net)
+    if(net)facts.push('网名 '+net.label+' · 候选 '+net.direction)
+    for(const chip of (p.contacts||p.trace.map(legacyContact)).filter(isChip)){
+      const {direction,configurable}=chipFunction(chip.label,p.net)
+      if(signal(direction))facts.push('芯片 '+chip.ref+'.'+chip.id+' · '+direction)
+      if(configurable){
+        const names=chip.label.split(/[\/(),\s|]+/).filter(t=>signal(uart(t,true)))
+        facts.push('芯片可选功能'+(names.length?' '+names.join(' / '):' · 需核对配置'))
+      }
+      const other=chip.label.split('/').find(t=>/^(?:EMAC|ETH|CAN\d*|USB|SPI\d*)_(?:TX|RX)/i.test(t))
+      if(other)facts.push('其他外设功能 '+other+' · 不用于判断 UART')
+    }
+    for(const [key,name] of Object.entries(sources))if(p.references?.[key])facts.push(name+' '+p.references[key])
+    if(p.role!=='?'){
+      const source={manual:'人工选择',hint:'填入提示',example:'示例设定',saved:'旧档复核'}[p.decision?.via]||'已选用途'
+      facts.push(source+' · '+roles[p.role])
+    }
+    return facts
   }
   const isChip=p=>/^(?:U|IC)\d+[A-Z]?$/i.test(p.ref)
   const describe=p=>p.ref+'.'+p.id+(p.label?' '+p.label:'')
@@ -140,7 +265,7 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
     const m=t.match(/^([A-Za-z]+\d+[A-Za-z]?)\.([A-Za-z0-9_-]+)(?: (.*))?$/)
     return m?{ref:m[1],id:m[2],label:m[3]||''}:{ref:'',id:'',label:''}
   }
-  function pathInfo(pin){
+  function endpointInfo(pin){
     const points=pin.contacts||pin.trace.map(legacyContact)
     const chips=points.filter(isChip)
     const uncertain=(reason,kind='unknown')=>({kind,reason,direction:'?',ready:false})
@@ -151,18 +276,70 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
       return passive?uncertain('仅到中间器件','intermediate'):uncertain('未识别芯片端点')
     }
     if(chips.length>1||(!pin.contacts&&pin.extra))return uncertain('多个或未列全的芯片端点')
-    const name=chips[0].label
-    const direction=guess(name)
-    if(/^(?:P[A-Z]\d+|GPIO[_-]?\d+|IO\d+)$/i.test(name)){
+    const {direction,configurable}=chipFunction(chips[0].label,pin.net)
+    if(configurable){
       if(signal(pin.role)&&pin.confirmation?.role===pin.role&&pin.confirmation.note.trim())
         return {kind:'chip',direction:pin.role,ready:true,reason:'已到芯片 · 人工核实',configurable:true}
-      return {...uncertain('缺少复用依据','chip'),configurable:true}
+      return {...uncertain(signal(pin.role)?'缺少复用依据':'功能待选','chip'),configurable:true}
     }
-    if(!signal(direction)||/(?:^|[^A-Z])(?:CAN|SPI|USB|I2C|RS485|ETH)\d*[_/-]/i.test(name)){
-      return uncertain('芯片串口用途待核','chip')
-    }
+    if(!signal(direction))return uncertain('芯片串口用途待核','chip')
     if(signal(pin.role)&&pin.role!==direction)return {kind:'chip',direction,ready:false,reason:'与芯片方向不符'}
     return {kind:'chip',direction,ready:true,reason:'已到芯片'}
+  }
+  function pathInfo(pin){
+    const info=endpointInfo(pin)
+    const pending=reason=>({...info,direction:'?',ready:false,reason})
+    const refs=Object.values(pin.references||{})
+    const clash=refs.some(d=>(signal(info.direction)&&d!==info.direction)||
+      (pin.role!=='?'&&pin.role!=='SKIP'&&d!==pin.role))
+    if(new Set(refs).size>1||clash)
+      return {...pending('资料冲突 · 核对引脚表与实际板包'),conflict:true}
+    if(pin.review==='changed'||expired(pin))return pending('原确认已过期 · 请重选用途')
+    if(pin.review==='legacy')return pending('旧方向来源不明 · 请重选用途')
+    return info
+  }
+  function suggestion(p){
+    const info=pathInfo(p)
+    // A new, explicit chip direction can be *offered* on reimport. It
+    // still needs "填入方向提示" and a confirmation before checking.
+    if(!info.conflict&&p.review==='changed'){
+      const fresh=endpointInfo(p)
+      if(fresh.ready&&!fresh.configurable)return fresh.direction
+    }
+    if(info.conflict||p.review||expired(p))return '?'
+    if(info.ready&&!info.configurable)return info.direction
+    return ground(p.net)?'GND':'?'
+  }
+  function invalidate(p,reason){
+    p.role='?'
+    p.review=reason
+    delete p.decision
+    delete p.confirmation
+    if(reason==='changed')delete p.references
+    p.hint='?'
+  }
+  // Compare the connector-to-chip mapping, not the temporary cable map.
+  function markChanges(before,after){
+    for(const pin of after.pins){
+      const old=before.pins.find(p=>p.id===pin.id)
+      if(!old||!signal(old.role)||pin.role!=='?')continue
+      if(before.ref!==after.ref||pinStamp(old)!==pinStamp(pin))invalidate(pin,'changed')
+    }
+    return after
+  }
+  function restore(s){
+    validate(s)
+    for(const b of [s.a,s.b])for(const p of b.pins){
+      if(expired(p,b.ref))invalidate(p,'changed')
+      else if(!p.decision&&signal(p.role)){
+        // Pre-0.1.2 snapshots stored hints but did not identify auto-fill.
+        // Re-check a direct path or an explicit manual GPIO note.
+        if(pathInfo(p).ready)bind(b,p,'saved')
+        else invalidate(p,'legacy')
+      }
+      p.hint=suggestion(p)
+    }
+    return s
   }
   function origin(b){
     if(b.synthetic||b.model==='BL_Header')return 'test'
@@ -179,9 +356,7 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
       const chips=peers.filter(isChip)
       const contacts=chips.concat(peers.filter(p=>!isChip(p))).slice(0,12)
       const p={...pin,role:'?',contacts,trace:contacts.map(describe),extra:peers.length-contacts.length}
-      const path=pathInfo(p)
-      // Never fill in TX/RX from a net name alone.
-      p.hint=path.ready?path.direction:guess(pin.net)==='GND'?'GND':'?'
+      p.hint=suggestion(p)
       return p
     })
     return {title:str(title),ref,pins,model:c.name,source:graph.excerpt?'excerpt':'import',synthetic:!!graph.synthetic}
@@ -201,6 +376,14 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
       if(p.contacts!==undefined)need(Array.isArray(p.contacts)&&p.contacts.length<=12&&
         p.contacts.every(t=>t&&[t.ref,t.id,t.label].every(v=>typeof v==='string'&&str(v)===v)&&t.ref&&t.id),'同网端点无效')
       if(p.confirmation!==undefined)need(p.confirmation&&signal(p.confirmation.role)&&typeof p.confirmation.note==='string'&&p.confirmation.note.length<=120&&str(p.confirmation.note),'复用依据无效')
+      if(p.references!==undefined)need(isObject(p.references)&&!Array.isArray(p.references)&&
+        Object.entries(p.references).every(([k,v])=>Object.hasOwn(sources,k)&&signal(v)),'方向资料无效')
+      if(p.decision!==undefined){
+        const d=p.decision
+        need(d&&['manual','hint','saved','example'].includes(d.via)&&Object.hasOwn(roles,d.role)&&
+          typeof d.ref==='string'&&str(d.ref)&&typeof d.stamp==='string'&&d.stamp.length<=65536,'方向来源无效')
+      }
+      if(p.review!==undefined)need(['changed','legacy'].includes(p.review)&&p.role==='?','复核状态无效')
     }
     return b
   }
@@ -221,6 +404,11 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
   function pair(p,q){
     if(!q) return ['bad','目标针脚不存在']
     const x=p.role, y=q.role
+    for(const [side,pin] of [['A',p],['B',q]]){
+      if(pin.role==='SKIP'||(rail(pin.role)&&!pin.references))continue
+      const path=pathInfo(pin)
+      if(path.conflict||pin.review)return ['wait',side+' 端'+path.reason,pin]
+    }
     if(x==='?'||y==='?') return ['wait','用途待确认']
     if(x==='SKIP'||y==='SKIP') return ['bad','接入了排除的针脚']
     if(!p.net||!q.net) return ['bad','板内网络缺失']
@@ -249,6 +437,8 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
     if(origin(a)!==origin(b))add('wait','示例与其他来源混用，请导入配套的另一块板。')
     for(const [side,board] of [['A',a],['B',b]]){
       const active=board.pins.filter(p=>p.role!=='SKIP')
+      for(const p of active)if(p.decision&&p.decision.ref!==board.ref)
+        add('wait',side+' 板 '+board.ref+'.'+p.id+' 接口已改变，原确认已过期')
       for(const r of ['TX','RX','GND']){
         const n=active.filter(p=>p.role===r).length
         if(n===0) add(active.some(p=>p.role==='?')?'wait':'bad',side+' 板缺少已确认的 '+r)
@@ -261,13 +451,21 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
         }
       }
     }
+    const reported=new Set()
     const rows=a.pins.map((p,i)=>{
       const dest=map[i],q=right.get(dest)
-      let [level,text]=!dest?(p.role==='SKIP'?['skip','未接入']:p.role==='?'?['wait','用途待确认']:['bad','线束漏接']):
+      const [level,text,reviewPin]=!dest?(p.role==='SKIP'?['skip','未接入']:p.role==='?'?['wait','用途待确认']:['bad','线束漏接']):
         map.indexOf(dest)!==map.lastIndexOf(dest)?['bad','目标针脚重复']:pair(p,q)
+      if(reviewPin)reported.add(reviewPin)
       return {p,q,dest,i,level,text,locked:locks[i]||rail(p.role)||rail(q?.role)}
     })
     for(const q of b.pins)if(q.role!=='SKIP'&&!map.includes(q.id)) add(q.role==='?'?'wait':'bad','B 板 '+b.ref+'.'+q.id+' '+roles[q.role]+' 未连接')
+    // A missing or duplicate wire has its own fault. Don't lose a separate
+    // direction conflict on an endpoint that never reached pair().
+    for(const [side,board] of [['A',a],['B',b]])for(const p of board.pins){
+      if(p.role==='SKIP'||reported.has(p)||!p.references||!pathInfo(p).conflict)continue
+      add('wait',side+' 板 '+board.ref+'.'+p.id+' 资料冲突 · '+evidence(p).join('，'))
+    }
     const bad=rows.filter(r=>r.level==='bad').length+issues.filter(t=>t.level==='bad').length
     const wait=rows.filter(r=>r.level==='wait').length+issues.filter(t=>t.level==='wait').length
     return {rows,issues,bad,wait,status:bad?'bad':wait?'wait':'ok'}
@@ -292,6 +490,20 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
   function reuse(old,a,b){
     validate(old);validateBoard(a);validateBoard(b)
     const index=p=>old.a.pins.findIndex(x=>x.id===p.id)
+    function recheck(before,b){
+      const pins=b.pins.map(p=>{
+        const prev=before.pins.find(t=>t.id===p.id)
+        const carried=!p.decision&&prev?.confirmation&&p.confirmation&&
+          prev.confirmation.note===p.confirmation.note&&(before.ref!==b.ref||pinStamp(prev)!==pinStamp(p))
+        if(!expired(p,b.ref)&&!carried)return p
+        const copy={...p}
+        invalidate(copy,'changed')
+        return copy
+      })
+      return {...b,pins}
+    }
+    a=recheck(old.a,a)
+    b=recheck(old.b,b)
     const next={a,b,map:a.pins.map(p=>old.map[index(p)]??''),locks:a.pins.map(p=>old.locks[index(p)]??false)}
     const changes=[]
     for(const [side,before,after] of [['A',old.a,a],['B',old.b,b]]){
@@ -299,7 +511,9 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
       const ids=new Set([...before.pins,...after.pins].map(p=>p.id))
       for(const id of ids){
         const p=before.pins.find(x=>x.id===id),q=after.pins.find(x=>x.id===id)
-        const summary=t=>t?[t.role,t.net||'无网络',t.label,...t.trace,t.confirmation?.note].filter(Boolean).join(' · '):'无此针'
+        const summary=t=>t?[t.role,t.net||'无网络',t.label,...t.trace,t.confirmation?.note,
+          ...Object.entries(sources).map(([k,name])=>t.references?.[k]?name+' '+t.references[k]:''),
+          t.review?pathInfo(t).reason:''].filter(Boolean).join(' · '):'无此针'
         if(summary(p)!==summary(q)) changes.push({side,id,from:summary(p),to:summary(q)})
       }
     }
@@ -309,7 +523,8 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
     const unknown=origin(old.a)!==origin(a)||origin(old.b)!==origin(b)||old.a.ref!==a.ref||old.b.ref!==b.ref||old.a.pins.length!==a.pins.length||old.b.pins.length!==b.pins.length||changes.some(c=>c.from==='无此针'||c.to==='无此针')
     return {next,changes,verdict:removed||verdict==='bad'?'bad':unknown||verdict==='wait'||check(old).status!=='ok'?'wait':'ok'}
   }
-  const api={roles,rail,signal,origin,pathInfo,parse,connector,validate,validateBoard,check,propose,reuse,natural}
+  const api={roles,rail,signal,origin,pathInfo,parse,connector,validate,validateBoard,check,propose,reuse,natural,
+    suggestion,evidence,chooseRole,confirm,setReference,markChanges,restore}
   if(typeof module!=='undefined'&&module.exports) module.exports=api
   else root.BoardLink=api
 })(globalThis)
@@ -320,7 +535,7 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
   function sparkfun(core,data,kind){
     const get=(k,title,roles)=>{
       const board=core.connector(core.parse(data[k]),'JP1',title)
-      board.pins.forEach((p,i)=>p.role=roles[i])
+      board.pins.forEach((p,i)=>core.chooseRole(board,p,roles[i],'example'))
       board.source='public'
       return board
     }
@@ -337,7 +552,7 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
       ;[pins[4].net,pins[5].net]=[pins[5].net,pins[4].net]
       s.b=core.connector(core.parse(revision),'JP1','FTDI Basic · 模拟改版')
       s.b.source='simulation'
-      s.b.pins.forEach((p,i)=>p.role=i===3?'RX':i===4?'TX':b.pins[i].role)
+      s.b.pins.forEach((p,i)=>core.chooseRole(s.b,p,i===3?'RX':i===4?'TX':b.pins[i].role,'example'))
     }
     return {s,baseline}
   }
@@ -345,7 +560,7 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
     if(kind.startsWith('public'))return sparkfun(core,data,kind)
     const get=(k,ref,title,roles)=>{
       const board=core.connector(core.parse(data[k]),ref,title)
-      board.pins.forEach((p,i)=>p.role=roles[i])
+      board.pins.forEach((p,i)=>core.chooseRole(board,p,roles[i],'example'))
       board.synthetic=true
       return board
     }
@@ -363,13 +578,13 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
       raw.components.R1={pins:{1:tx.net,2:'AFTER_R1'}}
       tx.net='AFTER_R1'
       s.a=core.connector(core.parse(raw),'J1','主控板 · 串联电阻')
-      s.a.pins.forEach((p,i)=>p.role=a.pins[i].role)
+      s.a.pins.forEach((p,i)=>core.chooseRole(s.a,p,a.pins[i].role,'example'))
     }
     if(kind==='revision'){
       baseline=JSON.parse(JSON.stringify(s))
       s.b=get('display-v2','J2','显示板 B2',['IN','TX','RX','GND'])
     }
-    if(kind==='unknown') s.b.pins[1].role='?'
+    if(kind==='unknown') core.chooseRole(s.b,s.b.pins[1],'?','example')
     return {s,baseline}
   }
   if(typeof module!=='undefined'&&module.exports) module.exports=build
@@ -446,17 +661,17 @@ const source=b=>C.origin(b)==='test'?'自制测试':b.source==='simulation'?'模
 const sourceTitle=()=>C.origin(s.a)!==C.origin(s.b)?'来源混用':C.origin(s.a)==='public'?'SparkFun · JP1':source(s.a)
 function pathLabel(p){
   const info=C.pathInfo(p)
-  if(!C.signal(p.role)&&p.role!=='?')return ''
-  const note=info.configurable&&info.ready?' · '+E(p.confirmation.note):''
+  if(!info.conflict&&(!C.signal(p.role)&&p.role!=='?'||p.role==='?'&&C.suggestion(p)==='GND'))return ''
+  const note=p.confirmation?' · '+E(p.confirmation.note):''
   const text=info.kind==='chip'&&!info.ready?'已到芯片 · '+info.reason:info.reason
   return `<small class="pathlabel ${info.ready?'direct':'uncertain'}">${E(text)}${note}</small>`
 }
-function suggestion(p){
-  const info=C.pathInfo(p)
-  return info.ready?info.direction:p.hint==='GND'?'GND':'?'
+function facts(p){
+  return C.evidence(p).map(t=>`<small class="fact">${E(t)}</small>`).join('')
 }
 function firstReview(){
-  return ['a','b'].find(k=>s[k].pins.some(p=>p.role==='?'||C.signal(p.role)&&!C.pathInfo(p).ready))||'a'
+  return ['a','b'].find(k=>s[k].pins.some(p=>p.role!=='SKIP'&&C.pathInfo(p).conflict))||
+    ['a','b'].find(k=>s[k].pins.some(p=>p.role==='?'||C.signal(p.role)&&!C.pathInfo(p).ready))||'a'
 }
 const levels={ok:'符合规则',bad:'接线冲突',wait:'待确认',skip:'已排除'}
 const copy=x=>JSON.parse(JSON.stringify(x))
@@ -498,7 +713,7 @@ function endpoint(b,p){
 }
 function evidence(b,p){
   if(!p)return '线束未接至有效针脚'
-  return `<div class="trace"><b>${endpoint(b,p)}</b><span>标识 ${E(p.label||'—')}　网络 ${E(p.net||'空')}</span><span class="mono">${p.trace.length?p.trace.map(E).join(' · '):'未找到同网器件'}${p.extra?' 等另 '+E(p.extra)+' 个端点':''}</span>${pathLabel(p)}</div>`
+  return `<div class="trace"><b>${endpoint(b,p)}</b><span>标识 ${E(p.label||'—')}　网络 ${E(p.net||'空')}</span><span class="mono">${p.trace.length?p.trace.map(E).join(' · '):'未找到同网器件'}${p.extra?' 等另 '+E(p.extra)+' 个端点':''}</span>${facts(p)}${pathLabel(p)}</div>`
 }
 function resultPanel(r){
   const cur=r.rows[selected],map=C.propose(s)
@@ -554,7 +769,7 @@ function render(){
   const locked=preview?'disabled':''
   $('main').innerHTML=`<div class="heading"><div><h1>双板接线检查 <span class="type">UART</span></h1>
     <p>核对两端针号，追踪芯片连接，检查旧线束能否沿用。</p></div>
-    <div class="samples"><span>${sourceTitle()}</span><select id="example" aria-label="载入示例"><option value="">切换示例…</option><optgroup label="自制接口工程">${options(examples,example)}</optgroup><optgroup label="SparkFun · 真实工程摘录">${options(sparkExamples,example)}</optgroup></select></div></div>
+    <div class="samples"><span>${sourceTitle()}</span>${btn('cases','方向案例','outline')}<select id="example" aria-label="载入示例"><option value="">切换示例…</option><optgroup label="自制接口工程">${options(examples,example)}</optgroup><optgroup label="SparkFun · 真实工程摘录">${options(sparkExamples,example)}</optgroup></select></div></div>
     ${C.origin(s.a)!==C.origin(s.b)?'<div class="notice mixed">两侧的数据来源不同。请分别导入自己的 A、B 两板，再按实际线序复核。</div>':
       C.origin(s.a)==='public'?'<div class="notice"><b>SparkFun · 三线 UART</b><span>仅用收发和地线，排除供电、复位与流控。A 板 JP1.2 的符号标识是 RXI，芯片端为 TXD。</span>'+btn('sources','查看依据','plain')+'</div>':''}
     <div class="layout"><div class="panel drawingbox"><div class="between top"><h2>线束视图 ${preview?flag('wait','模拟中'):''}</h2><div class="rowbtn">${btn('undo','↶ 撤销','plain',history.length&&!preview?'':'disabled')}
@@ -569,7 +784,7 @@ function render(){
     ${base?btn('compare',oldVerdict(base.verdict),'flag '+base.verdict):btn('baseline','＋ 设为基准','plain',preview||r.status!=='ok'?'disabled':'')}</div>
     ${view==='compare'?compareTab():`<div class="scroll"><table><thead><tr><th>A 板针脚</th><th>A 板网络</th><th>连接至 B 板 ▾</th><th>B 板网络</th><th>检查结论</th><th>保护</th><th>详情</th></tr></thead><tbody>${connectionRows(r)}</tbody></table></div>`}
     </div>
-    <footer><span>BoardLink 0.1.1　 ·　 数据仅在本机处理</span><span>仅检查指定接线关系，电平、供电能力与实物通信需另行验证。</span></footer>`
+    <footer><span>BoardLink 0.1.2　 ·　 数据仅在本机处理</span><span>仅检查指定接线关系，电平、供电能力与实物通信需另行验证。</span></footer>`
 }
 function modal(title,body){
   $('modal').innerHTML=`<div class="between mtop"><h2 id="modtitle">${E(title)}</h2>${btn('close','×','x','aria-label="关闭"')}</div><div class="modalbody">${body}</div>`
@@ -578,13 +793,29 @@ function modal(title,body){
 $('modal').addEventListener('close',()=>{
   if(!$('modal').open){$('modal').replaceChildren();draft=null}
 })
+function pickConnector(ref,title){
+  const b=C.connector(draft.graph,ref,title),old=s[draft.k]
+  draft.board=C.origin(old)===C.origin(b)?C.markChanges(old,b):b
+}
 function editBoard(k,graph=null,file=''){
-  draft={k,graph,file,board:copy(s[k])}
+  draft={k,graph,board:copy(s[k])}
   if(graph){
     const found=graph.comps.find(c=>c.pins.length<=128)
     if(!found)throw Error('未找到 128 针以内的元件')
-    draft.board=C.connector(graph,found.ref,file)
+    pickConnector(found.ref,file)
   }
+  drawDraft()
+}
+// Single-board trials share the editor, never the user's active cable.
+function directionCase(key){
+  const input=EXAMPLES[key]
+  const board=C.connector(C.parse(input),input.ref,input.title)
+  for(const p of board.pins){
+    for(const [name,role] of Object.entries(input.references?.[p.id]||{})){
+      C.setReference(board,p,name,role)
+    }
+  }
+  draft={sample:key,board}
   drawDraft()
 }
 function roleField(p,i){
@@ -592,17 +823,74 @@ function roleField(p,i){
     ? `<label class="basis" ${C.signal(p.role)?'':'hidden'}>复用依据<input maxlength="120" data-note="${i}" value="${E(p.confirmation?.note)}" placeholder="如固件串口配置"></label>`:''
   return `<select aria-label="针脚 ${E(p.id)}" data-role="${i}">${options(C.roles,p.role)}</select>${note}`
 }
+function referenceFields(p,i){
+  if((C.pathInfo(p).kind!=='chip'||C.suggestion(p)==='GND')&&!p.references)return ''
+  const control=(key,label)=>`<label>${label}<select data-ref="${i}" data-source="${key}" aria-label="${E(p.id)} 脚${label}">${options({'':'未录入',TX:'TX',RX:'RX'},p.references?.[key]||'')}</select></label>`
+  return `<details class="refs" ${p.references?'open':''}><summary>对照引脚表和板包</summary>
+    <div>${control('sheet','引脚表')}${control('firmware','板包')}</div></details>`
+}
+function draftStatus(p){
+  const info=C.pathInfo(p),hint=C.suggestion(p)
+  if(info.conflict)return flag('wait','资料冲突')
+  if(p.role==='SKIP')return flag('skip','已排除')
+  if(p.review&&hint==='?')return flag('wait','请重新选择')
+  if(C.signal(p.role)&&!info.ready)return flag('wait','待核实')
+  if(info.configurable&&p.role==='?')return flag('wait','功能待选')
+  if(info.configurable&&info.ready)return flag('ok','人工核实')
+  if(hint==='?')return '—'
+  return flag('ok',(p.review?'新提示 ':'')+roleName[hint])
+}
+function draftRow(b,p,i){
+  const trace=E(p.trace.join('，')||'无同网器件')+(p.extra?' 等另 '+E(p.extra)+' 个端点':'')
+  const points=trace.length>62?`<details class="points"><summary>${E(short(p.trace[0],30))}</summary><small>${trace}</small></details>`:`<small>${trace}</small>`
+  return `<tr data-row="${i}"><td><b>${E(refPin(b,p))}</b><small>${E(p.label)}</small></td>
+    <td>${E(p.net||'无网络')}${points}<div class="pin-facts">${facts(p)}${pathLabel(p)}</div>${referenceFields(p,i)}</td>
+    <td class="hint">${draftStatus(p)}</td><td>${roleField(p,i)}</td></tr>`
+}
+function casePins(){
+  const {board,sample,focused}=draft
+  const previous=EXAMPLES[sample].previousHints
+  const ids=previous?[...Object.keys(previous),'3']:Object.keys(EXAMPLES[sample].references)
+  return ids.map(id=>{
+    const p=board.pins.find(t=>t.id===id),r=p.references
+    const before=previous?(previous[id]?'旧提示 '+previous[id]:'网名 U1TXD'):
+      '引脚表 '+(r?.sheet||'—')+' / 板包 '+(r?.firmware||'—')
+    return btn('inspect',`<b>${E(refPin(board,p))}</b><small>${E(before)}</small>${draftStatus(p)}`,'case-pin',
+      `data-id="${id}" aria-pressed="${id===focused}"`)
+  }).join('')
+}
+function inspectPin(id){
+  draft.focused=id
+  const list=$('modal').querySelector('.pin-editor')
+  const i=draft.board.pins.findIndex(p=>p.id===id)
+  const row=list.querySelector('[data-row="'+i+'"]')
+  list.querySelector('.selected')?.classList.remove('selected')
+  row.classList.add('selected')
+  list.scrollTop+=row.getBoundingClientRect().top-list.getBoundingClientRect().top-list.querySelector('thead').offsetHeight
+  for(const button of document.querySelectorAll('.case-pin'))button.setAttribute('aria-pressed',String(button.dataset.id===id))
+}
+function sampleHeader(key){
+  const tabs=[['uext','UEXT · 复用脚'],['micromod','MicroMod · 资料冲突']]
+  const text=key==='uext'?'旧提示取自 V0.1.1。点击针号查看当前依据，试填提示后观察哪些脚仍需手选。':
+    '引脚表和仓库板包的方向已人工录入。两者相反时暂停换线建议，需核实实际编译版本。'
+  return `<div class="case-tabs">${tabs.map(([id,label])=>btn('cases',label,key===id?'primary':'outline',`data-case="${id}" aria-pressed="${key===id}"`)).join('')}</div>
+    <p class="case-info"><b>${E(draft.board.title)}</b>　${text}</p>
+    <div class="case-pins ${key}">${casePins()}</div>`
+}
 function drawDraft(){
-  const {k,graph,board:b}=draft
+  const {k,graph,board:b,sample}=draft
   const choose=graph?`<select id="connector" aria-label="选择连接器">${graph.comps.filter(c=>c.pins.length<=128).map(c=>`<option value="${E(c.ref)}" ${c.ref===b.ref?'selected':''}>${E(c.ref+' · '+c.name+' · '+c.pins.length+' 针')}</option>`).join('')}</select>`:`<b>${E(b.ref+' · '+(b.model||''))}</b>`
-  modal(`${sideName(k)} 板 · 确认连接器与针脚`,`
+  const header=sample?sampleHeader(sample):`
     <div class="fields"><label>板卡名称<input id="boardtitle" maxlength="100" value="${E(b.title)}"></label><label>连接器 ${choose}</label></div>
-    <p>每侧保留一组 TX、RX 和地线。TX 表示此板向外发送。请按原理图和固件复核方向。若芯片脚只有 PA9 等通用名称，选择用途后填写复用依据。只追踪同一网络，串联器件另一端需另查。</p>
-    <div class="between">${btn('hints','填入方向提示','outline')}${btn('exclude','剩余待确认改为不接入','plain')}</div>
-    <div class="scroll"><table><thead><tr><th>针号 / 标识</th><th>网络及同网端点</th><th>提示</th><th>实际用途</th></tr></thead>
-    <tbody>${b.pins.map((p,i)=>`<tr><td>${E(p.id)} · ${E(p.label||'—')}</td><td>${E(p.net||'无网络')}<small>${E(p.trace.join('，')||'无同网器件')}${p.extra?' 等另 '+E(p.extra)+' 个端点':''}</small>${pathLabel(p)}</td><td>${E(roleName[suggestion(p)])}</td><td>${roleField(p,i)}</td></tr>`).join('')}</tbody></table></div>
-    <p class="muted">${graph&&newSource(k,b)?'首次换成其他来源时，将清空示例线序、锁定和基准。请导入配套板卡，再按真实线束配线。':'同类来源换板按原针号保留线序。请按实际连接核对两端，确认用途后再检查。'}</p>
-    <div class="rowbtn end">${btn('close','取消','outline')}${btn('useboard','确认并检查','primary')}</div>`)
+    <p>每侧保留一组 TX、RX 和地线。复用脚需手选用途并填写依据。可展开“对照引脚表和板包”录入方向，资料冲突时将暂停换线建议。</p>`
+  const foot=sample?'单板资料摘录，仅供试用。切换案例或关闭后清空试填，不影响当前线束。':
+    graph&&newSource(k,b)?'首次换成其他来源时，将清空示例线序、锁定和基准。请导入配套板卡，再按真实线束配线。':'同类来源换板按原针号保留线序。请按实际连接核对两端，确认用途后再检查。'
+  modal(sample?'方向核对案例':sideName(k)+' 板 · 确认连接器与针脚',`${header}
+    <div class="between">${btn('hints','填入方向提示','outline')}${sample?btn('cases','重置试填','plain',`data-case="${sample}"`):btn('exclude','剩余待确认改为不接入','plain')}</div>
+    <div class="scroll pin-editor"><table><thead><tr><th>针号 / 标识</th><th>网络、端点与判断依据</th><th>提示</th><th>实际用途</th></tr></thead>
+    <tbody>${b.pins.map((p,i)=>draftRow(b,p,i)).join('')}</tbody></table></div>
+    <div class="draft-end"><p class="muted">${foot}</p><div class="rowbtn end">${sample?btn('close','返回工作台','primary'):btn('close','取消','outline')+btn('useboard','确认并检查','primary')}</div></div>`)
+  if(sample)inspectPin(draft.focused||(sample==='uext'?'5':'17'))
 }
 function newSource(k,b){
   return C.origin(s.a)===C.origin(s.b)&&C.origin(s[k])!==C.origin(b)
@@ -633,6 +921,7 @@ function showHelp(){
   modal('如何用 BoardLink 检查接线',`<div class="guide">
   <h3>先体验一次</h3><p>默认示例的显示板内部已交换收发信号。点红线，核对 J2.2 标识与 U2.3 的实际功能。点“模拟改线并复查”查看直通效果，选“应用线序”才会写入当前方案。</p>
   <h3>复查公开工程</h3><p>用右上角示例菜单依次切换“公开板 · 原始接线”“公开板 · 互换收发”“公开板 · 模拟改版”。在三线示例上方点“查看依据”查看针号对照。</p>
+  <h3>核对复用脚与资料冲突</h3><p>打开“方向案例”试用两组单板摘录。芯片复用列表和网名只供参考。点“引脚”可分别录入引脚表、板包的方向，TX 均表示本板发送。两份资料相反时，先查实际编译版本。改动资料或切换方向会清空复用依据，需要重新填写。切换案例不会修改当前接线。</p>
   <h3>导入两块板</h3><p>在嘉立创 EDA 专业版的原理图界面选择“导出 → 网表”，使用嘉立创专业版格式。或在 BoardLink 目录用 PowerShell 执行 <code>.\\tools\\export.ps1 -Side A</code>，再将 A 换成 B 读取另一块板。脚本写入 work 目录。</p>
   <p>分别点 A、B 板的“导入”，选择 .enet。从示例切换到自己的工程会清空示例线序和基准。选对连接器并人工确认用途，点击“逐针接线”下的下拉框设置对端针号。所有图都按端子编号显示，不根据插头正视图推测方向。未接入的线需选“未连接”。</p>
   <h3>自动配线与改版</h3><p>本版支持共地全双工 UART 单通道。供电与地线只允许人工编辑，模拟不会调整它们。勾选锁定可禁止改变指定信号线。信号针脚缺失、信息不足或有其他冲突时，可能无法给出可行建议。</p>
@@ -659,7 +948,7 @@ function report(){
   const label=b=>E(b.title+' · '+b.ref+'（'+source(b)+'）')
   const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>BoardLink | ${status}</title>
   <style>body{font:14px/1.6 "Microsoft YaHei",sans-serif;max-width:1040px;margin:3% auto;padding:15px;color:#153c48}h1{font-size:23px}h2{font-size:17px}header{display:flex;justify-content:space-between;gap:16px}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border-bottom:1px solid #bdcbd0;overflow-wrap:anywhere;text-align:left;padding:10px}.bad{color:#ae352b}.wait,.uncertain{color:#915517}.ok,.direct{color:#067260}small,span{display:block;font-size:12px}small{font-weight:600}svg{max-height:510px;width:100%}tr{break-inside:avoid}h2{break-after:avoid}th{background:#e3f2f1}@page{size:A4;margin:12mm}@media print{body{margin:0;padding:0;font-size:11px}small,span{font-size:10px}svg{max-height:295px}*{print-color-adjust:exact}}</style>
-  <body><header><b>BoardLink 0.1.1　/　UART 双板检查</b>${E(new Date().toLocaleString())}</header>
+  <body><header><b>BoardLink 0.1.2　/　UART 双板检查</b>${E(new Date().toLocaleString())}</header>
   <h1>${status}　·　${levels[r.status]}　/　${r.bad} 项冲突　${r.wait} 项待确认</h1>
   <header><b>A　${label(s.a)}</b><b>B　${label(s.b)}</b></header>
   ${r.rows.length<=16&&s.b.pins.length<=16?wiring(current,r,-1,true):'<p>多针接线以完整的逐针表为准。</p>'}
@@ -681,9 +970,10 @@ $('file').onchange=async e=>{
     const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''))
     if(k==='load'){
       if(data.format!=='BoardLink/1')throw Error('请选择 BoardLink 保存的 .bl.json 方案')
-      C.validate(data.s)
-      if(data.baseline)C.validate(data.baseline)
-      reset({s:data.s,baseline:data.baseline||null});notify('已打开本地方案')
+      const current=C.restore(data.s),base=data.baseline?C.restore(data.baseline):null
+      const review=[current,base].some(item=>item&&[item.a,item.b].some(b=>b.pins.some(p=>p.review)))
+      reset({s:current,baseline:base})
+      notify(review?'旧方向需要复核，请检查两侧引脚与基准':'已打开本地方案')
     }else editBoard(k,C.parse(data),file.name.replace(/\.(enet|json)$/i,''))
   }catch(e){notify(e instanceof SyntaxError?'文件格式不正确，请检查所选文件。':e.message)}
 }
@@ -704,6 +994,8 @@ function act(action,b){
     case 'close':return $('modal').close()
     case 'help':return showHelp()
     case 'sources':return showSources()
+    case 'cases':return directionCase(b.dataset.case||'uext')
+    case 'inspect':return inspectPin(b.dataset.id)
     case 'focus':return focusWire(Number(b.dataset.i))
     case 'deselect':selected=-1;break
     case 'import':return fileDialog(k)
@@ -711,10 +1003,10 @@ function act(action,b){
     case 'config':return editBoard(k)
     case 'useboard':return useDraft()
     case 'hints':case 'exclude':
-      draft.board.title=$('boardtitle').value
-      for(const pin of draft.board.pins) if(pin.role==='?'){
-        if(action==='exclude')pin.role='SKIP'
-        else pin.role=suggestion(pin)
+      if(!draft.sample)draft.board.title=$('boardtitle').value
+      for(const pin of draft.board.pins)if(pin.role==='?'&&!C.pathInfo(pin).conflict){
+        const role=action==='exclude'?'SKIP':C.suggestion(pin)
+        if(role!=='?')C.chooseRole(draft.board,pin,role,action==='exclude'?'manual':'hint')
       }
       return drawDraft()
     case 'preview':
@@ -768,31 +1060,33 @@ document.addEventListener('keydown',e=>{
   if(e.target.hasAttribute('data-wire')&&['Enter',' '].includes(e.key)){e.preventDefault();focusWire(Number(e.target.dataset.wire))}
 })
 function refreshPath(el,pin){
-  const cell=el.closest('tr').cells[1]
-  cell.querySelector('.pathlabel')?.remove()
-  cell.insertAdjacentHTML('beforeend',pathLabel(pin))
+  const row=el.closest('tr')
+  row.querySelector('.pin-facts').innerHTML=facts(pin)+pathLabel(pin)
+  row.querySelector('.hint').innerHTML=draftStatus(pin)
+  if(draft.sample)$('modal').querySelector('.case-pins').innerHTML=casePins()
 }
 document.addEventListener('input',e=>{
   const el=e.target
   if(el.dataset.note===undefined)return
-  const pin=draft.board.pins[+el.dataset.note],note=el.value.trim()
-  if(note&&C.signal(pin.role))pin.confirmation={role:pin.role,note}
-  else delete pin.confirmation
-  refreshPath(el,pin)
+  const pin=draft.board.pins[+el.dataset.note]
+  try{
+    C.confirm(draft.board,pin,el.value)
+    refreshPath(el,pin)
+  }catch(err){notify(err.message)}
 })
 document.addEventListener('change',e=>{
   const el=e.target,d=el.dataset
   try{
     if(el.id==='example'&&el.value)reset(makeDemo(C,EXAMPLES,el.value),el.value)
     if(el.id==='connector'){
-      draft.board=C.connector(draft.graph,el.value,$('boardtitle').value)
+      pickConnector(el.value,$('boardtitle').value)
       drawDraft()
     }
-    if(d.role!==undefined){
-      const pin=draft.board.pins[+d.role]
-      pin.role=el.value
-      delete pin.confirmation
-      const field=el.closest('td').querySelector('.basis')
+    if(d.role!==undefined||d.ref!==undefined){
+      const pin=draft.board.pins[+(d.role??d.ref)]
+      if(d.role!==undefined)C.chooseRole(draft.board,pin,el.value)
+      else C.setReference(draft.board,pin,d.source,el.value)
+      const field=el.closest('tr').querySelector('.basis')
       if(field){field.hidden=!C.signal(pin.role);field.querySelector('input').value=''}
       refreshPath(el,pin)
     }
