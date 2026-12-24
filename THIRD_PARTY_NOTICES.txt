@@ -1,0 +1,30 @@
+BoardLink · 第三方示例资料
+
+MIT 许可适用于 BoardLink 原创代码。下列资料保留各自的许可和署名，
+包括离线网页内置的数据、示例存档与报告中对应的摘录。
+原始设计来自各自的作者。接线故障和改版情形由 BoardLink 模拟。
+
+1. Arduino Pro Mini 328 · examples/sparkfun/mini.json 和 mini.enet
+   原始 Arduino Mini 由 Team Arduino 设计。Pro Mini 由 SparkFun Electronics
+   的 Nathan Seidle 设计，Pete Lewis 修订。提取 JP1 同网引脚，核对焊盘，
+   转为 JSON，按端点重建接口原理图并导出网表。
+   https://github.com/sparkfun/Arduino_Pro_Mini_328/tree/bcf8de441f8ebe9e21377c4a0d12794670dc2551
+   CC BY-SA 3.0 · https://creativecommons.org/licenses/by-sa/3.0/
+
+2. FTDI Basic Breakout 3.3V · examples/sparkfun/ftdi.json 和 ftdi.enet
+   SparkFun Electronics。提取 JP1 同网引脚，核对焊盘，转为 JSON，
+   按端点重建接口原理图并导出网表。模拟改版仅在副本中交换 4、5 脚网络。
+   https://github.com/sparkfun/FTDI_Basic_Breakout-3.3V/tree/7f19f16b62e3f3e857c6f2e4e682809e38ac6ba8
+   CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
+
+3. MicroMod SAMD51 Processor · examples/direction/micromod.json
+   SparkFun Electronics。摘录 J2 的 1、17、19 脚并转为 BoardLink 数据。
+   micromod-conflict.bl.json 另配人工构造的对端和线序。
+   https://github.com/sparkfun/MicroMod_Processor_Board-SAMD51/tree/7c85c41de81b93d6da49c199ea8284b18e1392d6
+   CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/
+
+4. ESP32-EVB Rev L · examples/direction/uext.json
+   OLIMEX。手工整理 UEXT1 连接器的部分网络和端点，转为 BoardLink 数据。
+   https://github.com/OLIMEX/ESP32-EVB/tree/a3ec2f448109cb8f35ce7cb21a027bb7c837ab61/HARDWARE/REV-L
+   上游仓库许可 Apache-2.0 · https://www.apache.org/licenses/LICENSE-2.0
+   许可全文见 examples/direction/OLIMEX-LICENSE.txt，离线网页也内含全文。

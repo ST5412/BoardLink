@@ -41,6 +41,13 @@ const run=async()=>{
       await p.waitForSelector('dialog',{state:'hidden'})
     }
     assert.equal(await summary(),'2 项冲突')
+    await action('help')
+    await p.locator('.guide summary').click()
+    const notices=await p.locator('.guide pre').innerText()
+    for(const file of ['LICENSE','THIRD_PARTY_NOTICES.txt','examples/direction/OLIMEX-LICENSE.txt']){
+      assert.ok(notices.includes(fs.readFileSync(path.join(root,file),'utf8').trimEnd().replaceAll('\r\n','\n')),file)
+    }
+    await action('close')
     await p.locator('[data-wire="2"]').focus()
     await p.keyboard.press('Enter')
     assert.match(await p.locator('.evidence').innerText(),/U2.3 UART_RX/)
