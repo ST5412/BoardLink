@@ -68,6 +68,29 @@ h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:.3px;font-weight:700;displa
 small{display:block;font-size:12px;color:var(--muted);font-weight:400}
 .canvas{background:radial-gradient(#d9e5e9 .9px,transparent 1px) 0 0/16px 16px,#f9fbfb;border-top:1px solid #ebf1f3;border-bottom:1px solid #ebf1f3;max-height:460px;overflow:auto;padding:12px 10px}
 .drawing{display:block;width:100%;min-width:580px}
+.wire-stage{position:relative}
+.wire-tip b{color:#007569;font-weight:600}
+.drawing{user-select:none;-webkit-user-select:none}
+.wire,[data-port] .port-hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.wire.fixed,.readonly .wire{cursor:pointer}
+.readonly .wire,.readonly .port-hit{touch-action:auto}
+.readonly .port-hit{pointer-events:none}
+.port-ring{stroke:transparent;stroke-width:2.5;pointer-events:none}
+.wire-stage:not(.readonly) [data-port]:hover .port-ring{stroke:#09baa2}
+.drawing[data-drag]{cursor:grabbing;--drag-color:#086de0}
+.drawing[data-drag] *{cursor:inherit}
+.drawing[data-drag=supply]{--drag-color:#ad6500}
+.drawing[data-drag=blocked]{--drag-color:#cf3c32;cursor:not-allowed}
+.drawing[data-drag] .lifted{opacity:.18}
+.drawing[data-drag] [data-port]:is(.snap,.anchor) .port-ring{stroke:var(--drag-color);filter:drop-shadow(0 0 2px white)}
+.drawing[data-drag] .snap .port-ring{fill:#fff4;stroke-width:4}
+.drag-lines{pointer-events:none;fill:none;stroke:var(--drag-color);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:9 7;filter:drop-shadow(0 0 2px white)}
+.drag-hint{position:absolute;top:7px;left:50%;transform:translateX(-50%);border-radius:9px;padding:6px 13px;background:#15466d;color:white;width:max-content;max-width:95%;pointer-events:none;box-shadow:0 2px 7px #1235;font-size:13px;font-weight:600;text-align:center}
+.drag-hint.below{top:auto;bottom:7px}
+.drag-hint[data-tone=blocked]{background:#9c342d}
+.drag-hint[data-tone=supply]{background:#855016}
+.modalbody .power-changes{min-width:0;table-layout:fixed;margin:0 0 14px}
+.modalbody .power-changes :is(th,td){padding:10px 6px}
 .wire:hover path:nth-of-type(2),.wire:focus-within path:nth-of-type(2){stroke-width:6px}
 .legend{font-size:12px;color:var(--muted);padding:13px 22px;gap:18px}.legend>span{white-space:nowrap;display:flex;align-items:center;gap:7px}.legend i{display:inline-block;width:16px;height:3px;border-radius:3px;background:#009982}.legend span:nth-child(2) i{background:#d79727}.legend span:nth-child(3) i{background:#5d7387}.legend span:nth-child(4) i{background:#e34d3f}
 .results{padding:19px 20px 18px;min-height:inherit}.results>.between{margin-bottom:15px}.summary{padding:13px 11px;border-radius:10px;gap:12px}.bad{background:#fff0ec;color:var(--red)}.ok{background:#e4f6ee;color:#006b58}.wait{background:#fff5dc;color:#935709}.skip{color:#637888;background:#edf1f3}.summary .mark{display:grid;place-items:center;border-radius:50%;width:31px;height:31px;font-size:19px;font-weight:700;border:2px solid;flex:none}.summary strong{font-size:19px}.summary small{color:inherit;font-size:12px}
@@ -104,6 +127,8 @@ dialog{padding:0;max-width:94vw;width:850px;max-height:90vh;overflow:auto;color:
   .samples{flex-wrap:wrap}
 }
 @media(max-width:560px){
+  .wire-tip{width:100%;text-align:center}
+  .drag-hint{font-size:11px;padding:3px 7px}
   .samples>span{display:none}
   .samples select{min-width:0;max-width:65%;padding:7px}
   .case-tabs{gap:4px;flex-wrap:wrap}
@@ -474,6 +499,45 @@ const NOTICES="MIT License\n\nCopyright (c) 2026 ST5412\n\nPermission is hereby 
     const wait=rows.filter(r=>r.level==='wait').length+issues.filter(t=>t.level==='wait').length
     return {rows,issues,bad,wait,referenceConflicts,status:bad?'bad':wait?'wait':'ok'}
   }
+  // Dragging is a manual edit. Plan it without touching the saved cable or its baseline.
+  // Indices refer to the full connector, even when the drawing hides unused pins.
+  function rewire(s,from,to){
+    const {a,b,map,locks}=s
+    const owner=id=>map.indexOf(id)===map.lastIndexOf(id)?map.indexOf(id):-2
+    const right=id=>b.pins.find(p=>p.id===id)
+    const ambiguous={error:'同一针脚接了多根线，请从具体连线拖到空针'}
+    const empty={error:'请把空针拖到对侧针脚'}
+    const invalid={error:'请拖到参与接线的针脚'}
+    if(!['wire','a','b'].includes(from.side)||!['a','b'].includes(to.side)||
+      !(from.side==='b'?b:a).pins[from.index]||!s[to.side].pins[to.index])return invalid
+    const next=map.slice()
+    if(from.side!=='b'&&to.side==='a'){
+      // Move the A end of a wire, swapping A rows when both are connected.
+      if(!right(map[from.index]))return empty
+      next[to.index]=map[from.index]
+      next[from.index]=map[to.index]
+    }else{
+      const i=from.side!=='b'?from.index:to.side==='a'?to.index:owner(b.pins[from.index].id)
+      if(i===-2)return ambiguous
+      if(i<0)return empty
+      const id=b.pins[to.side==='b'?to.index:from.index].id
+      const other=owner(id)
+      if(other===-2)return ambiguous
+      next[i]=id
+      if(other>=0)next[other]=map[i]
+    }
+    const changed=map.map((_,i)=>i).filter(i=>next[i]!==map[i])
+    if(!changed.length)return {same:true}
+    let supply=false
+    for(const i of changed){
+      if(locks[i])return {error:'A 板 '+a.ref+'.'+a.pins[i].id+' 已锁定，请先在逐针接线中解锁'}
+      const dest=right(next[i])
+      if(a.pins[i].role==='SKIP'||dest?.role==='SKIP'||(next[i]&&!dest))return invalid
+      if(dest&&next.indexOf(dest.id)!==next.lastIndexOf(dest.id))return ambiguous
+      if(rail(a.pins[i].role)||rail(right(map[i])?.role)||rail(dest?.role))supply=true
+    }
+    return {map:next,changed,supply}
+  }
   // A confirmed full-duplex UART has exactly one TX and one RX per side.
   // Each has one valid peer, hence every changed endpoint is necessary.
   function propose(s){
@@ -527,7 +591,7 @@ const NOTICES="MIT License\n\nCopyright (c) 2026 ST5412\n\nPermission is hereby 
     const unknown=origin(old.a)!==origin(a)||origin(old.b)!==origin(b)||old.a.ref!==a.ref||old.b.ref!==b.ref||old.a.pins.length!==a.pins.length||old.b.pins.length!==b.pins.length||changes.some(c=>c.from==='无此针'||c.to==='无此针')
     return {next,changes,verdict:removed||verdict==='bad'?'bad':unknown||verdict==='wait'||check(old).status!=='ok'?'wait':'ok'}
   }
-  const api={roles,rail,signal,origin,pathInfo,parse,connector,validate,validateBoard,check,propose,reuse,natural,
+  const api={roles,rail,signal,origin,pathInfo,parse,connector,validate,validateBoard,check,rewire,propose,reuse,natural,
     suggestion,evidence,chooseRole,confirm,setReference,markChanges,restore}
   if(typeof module!=='undefined'&&module.exports) module.exports=api
   else root.BoardLink=api
@@ -601,6 +665,11 @@ const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 const short=(t,n=16)=>String(t).length>n?String(t).slice(0,n-1)+'…':String(t)
 const roleName={TX:'TX',RX:'RX',IN:'V IN',OUT:'V OUT',GND:'GND','?':'待确认',SKIP:'排除'}
 const refPin=(board,p)=>board.ref+'.'+p.id
+function wireCurve(x,y,u,z){
+  const offset=Math.abs(z-y)>=112?Math.sign(y-z)*78:0
+  const bend=(u-x)/384
+  return `M${x} ${y} C${x+(175+offset)*bend} ${y} ${u-(175-offset)*bend} ${z} ${u} ${z}`
+}
 function wiring(s,res,selected=-1,print=false){
   const width=800,start=50,pitch=56
   const showB=s.b.pins.filter(p=>p.role!=='SKIP'||s.map.includes(p.id))
@@ -619,16 +688,19 @@ function wiring(s,res,selected=-1,print=false){
       <rect x="5" y="15" width="186" height="${height-30}" rx="9" stroke="#e4fff6" stroke-opacity=".19" fill="none"/>
       <rect x="18" y="28" width="160" height="${height-56}" fill="url(#grid)"/>${items}</g>`
   }
-  const pin=(p,y,right)=>{
+  const pin=(p,y,right,index)=>{
     const x=right?592:208,dir=right?1:-1
     const textX=x+dir*147,tx=right?'end':'start'
     const tag=p.role==='SKIP'?'#a0b9be':'#f4ffff'
-    return `<g><path d="M${x} ${y}h${dir*31}l${dir*10} -10h${dir*9}" stroke="#77c4b8" stroke-width="2" fill="none" opacity=".6"/>
+    const port=print?'':`data-port="${right?'b':'a'}" data-index="${index}"`
+    return `<g ${port}><path d="M${x} ${y}h${dir*31}l${dir*10} -10h${dir*9}" stroke="#77c4b8" stroke-width="2" fill="none" opacity=".6"/>
     <rect x="${x+(right?8:-36)}" y="${y-13}" width="28" height="26" rx="4" fill="#102935" stroke="#679d99"/>
     <text x="${x+dir*22}" y="${y+5}" fill="#f6e7bf" font-size="${p.id.length>2?10:14}" text-anchor="middle">${E(short(p.id,4))}</text>
     <circle cx="${x}" cy="${y}" r="7.5" stroke="#835e16" fill="#ffdc88"/><circle cx="${x}" cy="${y}" r="3.5" fill="#604921"/>
     <text x="${textX}" y="${y-1}" font-size="16" font-weight="700" text-anchor="${tx}" fill="${tag}">${roleName[p.role]}</text>
-    <text x="${textX}" y="${y+15}" font-size="11.5" text-anchor="${tx}" fill="#bee0df">${E(short(p.net||'无网络',15))}</text></g>`
+    <text x="${textX}" y="${y+15}" font-size="11.5" text-anchor="${tx}" fill="#bee0df">${E(short(p.net||'无网络',15))}</text>
+    ${print?'':`<circle class="port-ring" cx="${x}" cy="${y}" r="13" fill="none"/>
+    <rect class="port-hit" x="${x-(right?18:46)}" y="${y-24}" width="64" height="48" fill="transparent"/>`}</g>`
   }
   // Separate the crossing points of long diagonals. Keep the selected wire on top.
   const priority=r=>r.i===selected?3:r.level==='bad'?2:r.level==='wait'?1:0
@@ -637,23 +709,186 @@ function wiring(s,res,selected=-1,print=false){
     const y=pos(i,rows.length),z=q?pos(showB.indexOf(q),showB.length):y
     const color=level==='bad'?'#e34d3f':level==='wait'?'#ba7911':p.role==='GND'?'#5d7387':p.role==='IN'||p.role==='OUT'?'#d79727':'#009982'
     const offset=Math.abs(z-y)>=pitch*1.5?Math.sign(y-z)*78:0
-    const d=q?`M208 ${y} C${383+offset} ${y} ${417+offset} ${z} 592 ${z}`:`M208 ${y}H394`
+    const d=q?wireCurve(208,y,592,z):`M208 ${y}H394`
     const label=level==='bad'?'!':level==='wait'?'?':p.role==='TX'||p.role==='OUT'?'→':p.role==='RX'||p.role==='IN'?'←':'⏚'
     const x=263+offset*.294,ly=y+(z-y)*.039
-    return `<g class="wire" ${print?'':`data-act="focus" data-i="${r.i}"`} style="cursor:pointer"><title>${E(p.id+' → '+(r.dest||'未接')+' '+r.text)}</title>
+    return `<g class="wire${!print&&s.locks[r.i]?' fixed':''}" ${print?'':`data-act="focus" data-i="${r.i}"`}><title>${E(p.id+' → '+(r.dest||'未接')+' '+r.text+(s.locks[r.i]?' · 已锁定':''))}</title>
     <path d="${d}" fill="none" stroke="#f5f9fb" stroke-width="10"/>
     <path d="${d}" fill="none" stroke="${color}" stroke-width="${selected===r.i?6:3.6}" stroke-linecap="round" ${q&&level!=='wait'?'':'stroke-dasharray="7 6"'}/>
     <path d="${d}" fill="none" stroke="transparent" stroke-width="21"/>
     <g ${print?'':`data-wire="${r.i}" tabindex="0" role="button" aria-label="${E(p.id+' 脚 '+r.text)}"`}>
     <circle cx="${x}" cy="${ly}" r="11" fill="#fff" stroke="${color}" stroke-width="1.8"/>
     <text x="${x}" y="${ly+5.1}" fill="${color}" text-anchor="middle" font-size="15" font-weight="bold">${label==='⏚'?'−':label}</text></g>
+    ${!print&&s.locks[r.i]?`<g transform="translate(232 ${y})"><circle r="10" fill="#edf2f5"/><path d="M-3 0v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#385262" stroke-width="1.6"/><rect x="-5" y="-1" width="10" height="7" rx="1.5" fill="#385262"/></g>`:''}
     ${!q?`<text x="406" y="${y+5}" font-size="13" fill="${color}">${E(r.dest?'无此针':'未连接')}</text>`:''}</g>`
   }).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 ${height}" class="drawing" style="font-family:Consolas,'Microsoft YaHei',sans-serif" aria-label="从 A 到 B 的逐针接线图">
   <defs><linearGradient id="pcbA" x2=".8" y2="1"><stop stop-color="#126659"/><stop offset="1" stop-color="#08443f"/></linearGradient>
   <linearGradient id="pcbB" x2=".8" y2="1"><stop stop-color="#1c5971"/><stop offset="1" stop-color="#133b55"/></linearGradient>
   <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="white" fill-opacity=".12"/></pattern></defs>
-  ${bg(false,s.a)}${bg(true,s.b)}${wires}${rows.map((r,i)=>pin(r.p,pos(i,rows.length),false)).join('')}${showB.map((p,i)=>pin(p,pos(i,showB.length),true)).join('')}</svg>`
+  ${bg(false,s.a)}${bg(true,s.b)}${wires}${rows.map((r,i)=>pin(r.p,pos(i,rows.length),false,r.i)).join('')}${showB.map((p,i)=>pin(p,pos(i,showB.length),true,s.b.pins.indexOf(p))).join('')}</svg>`
+}
+
+;
+// The SVG is recreated on render. Keep all temporary drag state on this drawing.
+function bindWiring(canvas,cable,{focus,commit,notify}){
+  const svg=canvas.querySelector('svg')
+  const hint=canvas.parentElement.querySelector('.drag-hint')
+  const ports=Array.from(svg.querySelectorAll('[data-port]'),el=>{
+    const {port:side,index}=el.dataset,ring=el.querySelector('.port-ring')
+    return {el,side,index:+index,id:cable[side].pins[index].id,x:ring.cx.baseVal.value,y:ring.cy.baseVal.value}
+  })
+  const a=new Map(ports.filter(p=>p.side==='a').map(p=>[p.index,p]))
+  const b=new Map(ports.filter(p=>p.side==='b').map(p=>[p.id,p]))
+  const wires=new Map(Array.from(svg.querySelectorAll('.wire'),el=>[+el.dataset.i,el]))
+  const owner=port=>port.side==='b'?cable.map.indexOf(port.id):port.index
+  const handle=target=>{
+    const el=target.closest('[data-port],.wire')
+    if(!el)return null
+    return el.dataset.port?ports.find(p=>p.el===el):{side:'wire',index:+el.dataset.i,el}
+  }
+  let drag=null,ignoreClick=false,frame=0
+  const clearMarks=()=>{
+    for(const el of svg.querySelectorAll('.lifted,.snap,.anchor'))el.classList.remove('lifted','snap','anchor')
+  }
+  function draw(x,y,u,z){
+    const path=document.createElementNS(svg.namespaceURI,'path')
+    path.setAttribute('d',wireCurve(x,y,u,z))
+    drag.ghost.append(path)
+  }
+  function paint(){
+    const {clientX,clientY,from,ghost}=drag
+    const box=canvas.getBoundingClientRect()
+    const inside=clientX>=box.left&&clientX<=box.right&&clientY>=box.top&&clientY<=box.bottom
+    const {x,y}=new DOMPoint(clientX,clientY).matrixTransform(svg.getScreenCTM().inverse())
+    const target=inside?ports.find(p=>Math.abs(y-p.y)<=25&&
+      (p.side==='a'?x>=p.x-168&&x<=p.x+32:x>=p.x-32&&x<=p.x+168)):null
+    const i=owner(from),left=a.get(i),right=from.side==='b'?from:b.get(cable.map[i])
+    const plan=target?BoardLink.rewire(cable,from,target):null
+    clearMarks()
+    ghost.replaceChildren()
+    const tone=plan?.error?'blocked':plan?.supply?'supply':'move'
+    svg.dataset.drag=tone
+    hint.dataset.tone=tone
+    hint.classList.toggle('below',clientY<box.top+box.height/2)
+    target?.el.classList.add('snap')
+    if(plan?.map){
+      const labels=[]
+      for(const j of plan.changed){
+        const p=a.get(j),q=b.get(plan.map[j])
+        wires.get(j).classList.add('lifted')
+        if(q){
+          draw(p.x,p.y,q.x,q.y)
+          p.el.classList.add('anchor')
+          q.el.classList.add('anchor')
+        }
+        labels.push('A'+short(p.id,12)+' → '+(q?'B'+short(q.id,12):'未连接'))
+      }
+      const action=plan.supply?'需确认':plan.changed.length===2?'交换':'改接'
+      hint.textContent=action+' · '+labels.join('，')
+    }else{
+      // Keep the opposite end attached for a same-side move. An empty pin
+      // has no opposite end, so the rubber band always starts there.
+      const moveA=right&&(!left||target?.side==='a'||(!target&&
+        (from.side==='b'?x<530:from.side==='a'?x<270:clientX<drag.startX)))
+      const anchor=moveA?right:left
+      anchor?.el.classList.add('anchor')
+      if(i>=0)wires.get(i).classList.add('lifted')
+      const tip=target||{x,y}
+      if(anchor&&anchor!==tip){
+        if(moveA)draw(tip.x,tip.y,anchor.x,anchor.y)
+        else draw(anchor.x,anchor.y,tip.x,tip.y)
+      }
+      hint.textContent=plan?.error||(plan?.same?'原接线不变':'拖到目标针脚，松开空白处取消')
+    }
+    return plan
+  }
+  function scroll(){
+    frame=0
+    if(!drag?.ghost)return
+    const {clientX,clientY}=drag,box=canvas.getBoundingClientRect()
+    if(clientX<box.left||clientX>box.right||clientY<box.top||clientY>box.bottom)return
+    const delta=Math.max(0,clientY-box.bottom+24)-Math.max(0,box.top+24-clientY)
+    if(!delta)return
+    const before=canvas.scrollTop
+    canvas.scrollTop+=delta/2
+    if(canvas.scrollTop!==before){
+      paint()
+      frame=requestAnimationFrame(scroll)
+    }
+  }
+  function cancel(){
+    if(!drag)return
+    const {from,id,ghost}=drag
+    drag=null
+    cancelAnimationFrame(frame)
+    frame=0
+    window.removeEventListener('keydown',escape)
+    window.removeEventListener('blur',cancel)
+    if(from.el.hasPointerCapture(id))from.el.releasePointerCapture(id)
+    if(!ghost)return
+    ignoreClick=true
+    clearMarks()
+    ghost.remove()
+    delete svg.dataset.drag
+    hint.hidden=true
+    hint.textContent=''
+  }
+  function escape(e){
+    if(e.key==='Escape')cancel()
+  }
+  svg.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary){cancel();return}
+    if(e.button!==0||drag)return
+    ignoreClick=false
+    if(e.pointerType==='touch'&&!e.target.closest('.port-hit,.wire'))return
+    const from=handle(e.target)
+    if(!from)return
+    from.el.setPointerCapture(e.pointerId)
+    drag={from,id:e.pointerId,startX:e.clientX,startY:e.clientY}
+    window.addEventListener('blur',cancel)
+    window.addEventListener('keydown',escape)
+  })
+  // Mobile browsers may start scrolling despite touch-action on SVG children.
+  // Leave the board background usable for scrolling through long connectors.
+  svg.addEventListener('touchmove',e=>{
+    if(drag&&e.cancelable&&e.touches.length===1)e.preventDefault()
+  },{passive:false})
+  svg.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return
+    if(!drag.ghost){
+      if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5)return
+      drag.ghost=document.createElementNS(svg.namespaceURI,'g')
+      drag.ghost.setAttribute('class','drag-lines')
+      svg.append(drag.ghost)
+      hint.hidden=false
+    }
+    drag.clientX=e.clientX
+    drag.clientY=e.clientY
+    paint()
+    if(!frame&&canvas.scrollHeight>canvas.clientHeight)frame=requestAnimationFrame(scroll)
+  })
+  svg.addEventListener('pointerup',e=>{
+    if(!drag||drag.id!==e.pointerId)return
+    drag.clientX=e.clientX
+    drag.clientY=e.clientY
+    const plan=drag.ghost&&paint()
+    cancel()
+    if(plan?.map)commit(plan)
+    else if(plan?.error)notify(plan.error)
+  })
+  for(const event of ['pointercancel','lostpointercapture']){
+    svg.addEventListener(event,e=>{if(drag?.id===e.pointerId)cancel()})
+  }
+  svg.addEventListener('click',e=>{
+    if(ignoreClick&&e.detail){e.stopPropagation();return}
+    const port=handle(e.target)
+    if(!port||port.side==='wire')return
+    const i=owner(port)
+    if(i>=0)focus(i)
+    else notify('这个针脚还没有接线，可拖到对侧针脚')
+  })
+  return cancel
 }
 
 ;
@@ -685,7 +920,7 @@ const flag=(level,t)=>`<span class="flag ${level}">${E(t||levels[level])}</span>
 const tag=p=>E(roleName[p?.role]||'—')
 const sideName=k=>k==='a'?'A':'B'
 let {s,baseline}=makeDemo(C,EXAMPLES),example='cross',preview=null,selected=-1,history=[],timer
-let draft=null,upload='',view='pins',dirty=false
+let draft=null,upload='',view='pins',dirty=false,cancelDrag=null
 function notify(msg){
   if($('modal').open){
     let error=$('dialog-error')
@@ -771,7 +1006,29 @@ function compareTab(){
     <div>${btn('old','套用旧线序','outline',preview?'disabled':'')} ${btn('baseline','更新基准','outline',preview||C.check(s).status!=='ok'?'disabled':'')} ${btn('clearbase','清除基准','plain')}</div></div>
     <p>按基准线序复查，当前改线不会改变旧线束结论。请另行核对连接器型号、朝向和物理尺寸。</p></div>${diffTable(r)}`
 }
+function commitDrag({map,changed,supply}){
+  if(preview)return
+  const original=s.map
+  const apply=()=>{
+    if(preview||s.map!==original)return
+    record()
+    s.before=original.slice()
+    s.map=map
+    selected=-1
+    render()
+    notify(changed.length===2?'已交换两条线，可撤销':'已更新线序，可撤销')
+  }
+  if(!supply)return apply()
+  const name=id=>id?E(s.b.ref+'.'+id)+' · '+tag(s.b.pins.find(p=>p.id===id)):'未连接'
+  modal('确认调整电源或地线',`<p>这次拖动涉及电源或地线。请核对下列针脚，确认后只更新当前方案。</p>
+    <div class="scroll"><table class="power-changes"><thead><tr><th>A 板针脚</th><th>原 B 端</th><th>改接至 B 端</th></tr></thead>
+    <tbody>${changed.map(i=>`<tr><td>${endpoint(s.a,s.a.pins[i])}</td><td>${name(original[i])}</td><td>${name(map[i])}</td></tr>`).join('')}</tbody></table></div>
+    <div class="rowbtn end">${btn('close','取消','outline')}<button id="confirm-wire" class="primary">确认调整</button></div>`)
+  $('confirm-wire').onclick=()=>{$('modal').close();apply()}
+}
 function render(){
+  cancelDrag?.()
+  const top=document.querySelector('.canvas')?.scrollTop||0
   const a=state(),r=C.check(a),base=baseline?C.reuse(baseline,s.a,s.b):null
   const locked=preview?'disabled':''
   $('main').innerHTML=`<div class="heading"><div><h1>双板接线检查 <span class="type">UART</span></h1>
@@ -782,8 +1039,8 @@ function render(){
     <div class="layout"><div class="panel drawingbox"><div class="between top"><h2>线束视图 ${preview?flag('wait','模拟中'):''}</h2><div class="rowbtn">${btn('undo','↶ 撤销','plain',history.length&&!preview?'':'disabled')}
     ${btn('straight','同号直通','outline',locked)}${btn('reverse','反序','outline',locked)}</div></div>
     <div class="boards">${boardlabel('a')}${boardlabel('b')}</div>
-    <div class="canvas">${wiring(a,r,selected)}</div>
-    <div class="legend"><span><i></i>信号</span><span><i></i>电源</span><span><i></i>地线</span><span><i></i>冲突</span>${r.wait?'<span><i></i>待确认</span>':''}<div class="spacer"></div>点击连线查看路径</div>
+    <div class="wire-stage${preview?' readonly':''}"><div class="canvas">${wiring(a,r,selected)}</div><div class="drag-hint" role="status" hidden></div></div>
+    <div class="legend"><span><i></i>信号</span><span><i></i>电源</span><span><i></i>地线</span><span><i></i>冲突</span>${r.wait?'<span><i></i>待确认</span>':''}<div class="spacer"></div><div class="wire-tip">${preview?'预览中 · 退出后可拖线':'<b>拖线到针脚调序</b> · 点击查看路径'}</div></div>
     </div>${resultPanel(r)}</div>
     <div class="panel lower"><div class="between tabs"><div class="rowbtn">
     ${btn('pins','逐针接线',view==='pins'?'tab active':'tab')}
@@ -791,9 +1048,13 @@ function render(){
     ${base?btn('compare',oldVerdict(base.verdict),'flag '+base.verdict):btn('baseline','＋ 设为基准','plain',preview||r.status!=='ok'?'disabled':'')}</div>
     ${view==='compare'?compareTab():`<div class="scroll"><table><thead><tr><th>A 板针脚</th><th>A 板网络</th><th>连接至 B 板 ▾</th><th>B 板网络</th><th>检查结论</th><th>保护</th><th>详情</th></tr></thead><tbody>${connectionRows(r)}</tbody></table></div>`}
     </div>
-    <footer><span>BoardLink 0.1.2　 ·　 数据仅在本机处理</span><span>仅检查指定接线关系，电平、供电能力与实物通信需另行验证。</span></footer>`
+    <footer><span>BoardLink 0.1.3　 ·　 数据仅在本机处理</span><span>仅检查指定接线关系，电平、供电能力与实物通信需另行验证。</span></footer>`
+  const canvas=document.querySelector('.canvas')
+  canvas.scrollTop=top
+  cancelDrag=preview?null:bindWiring(canvas,s,{focus:focusWire,commit:commitDrag,notify})
 }
 function modal(title,body){
+  cancelDrag?.()
   $('modal').innerHTML=`<div class="between mtop"><h2 id="modtitle">${E(title)}</h2>${btn('close','×','x','aria-label="关闭"')}</div><div class="modalbody">${body}</div>`
   if(!$('modal').open)$('modal').showModal()
 }
@@ -927,6 +1188,7 @@ function showSources(){
 function showHelp(){
   modal('如何用 BoardLink 检查接线',`<div class="guide">
   <h3>先体验一次</h3><p>默认示例的显示板内部已交换收发信号。点红线，核对 J2.2 标识与 U2.3 的实际功能。点“模拟改线并复查”查看直通效果，选“应用线序”才会写入当前方案。</p>
+  <h3>直接拖线调序</h3><p>把从 J1.2 出发的红线拖到右侧 J2.2，松开即可交换两条线。也能拖动金色针脚，在同侧换位置或跨板接线。拖到空白处松开或按 Esc 取消，改完可点“撤销”。锁定的线不能交换。涉及电源或地线时需确认。要断开一根线，在“逐针接线”中选“未连接”。</p>
   <h3>复查公开工程</h3><p>用右上角示例菜单依次切换“公开板 · 原始接线”“公开板 · 互换收发”“公开板 · 模拟改版”。在三线示例上方点“查看依据”查看针号对照。</p>
   <h3>核对复用脚与资料冲突</h3><p>打开“方向案例”试用两组单板摘录。芯片复用列表和网名只供参考。点“引脚”可分别录入引脚表、板包的方向，TX 均表示本板发送。两份资料相反时，先查实际编译版本。改动资料或切换方向会清空复用依据，需要重新填写。切换案例不会修改当前接线。</p>
   <h3>导入两块板</h3><p>在嘉立创 EDA 专业版的原理图界面选择“导出 → 网表”，使用嘉立创专业版格式。或在 BoardLink 目录用 PowerShell 执行 <code>.\\tools\\export.ps1 -Side A</code>，再将 A 换成 B 读取另一块板。脚本写入 work 目录。</p>
@@ -956,7 +1218,7 @@ function report(){
   const label=b=>E(b.title+' · '+b.ref+'（'+source(b)+'）')
   const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>BoardLink | ${status}</title>
   <style>body{font:14px/1.6 "Microsoft YaHei",sans-serif;max-width:1040px;margin:3% auto;padding:15px;color:#153c48}h1{font-size:23px}h2{font-size:17px}header{display:flex;justify-content:space-between;gap:16px}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border-bottom:1px solid #bdcbd0;overflow-wrap:anywhere;text-align:left;padding:10px}.bad{color:#ae352b}.wait,.uncertain{color:#915517}.ok,.direct{color:#067260}small,span{display:block;font-size:12px}small{font-weight:600}svg{max-height:510px;width:100%}tr{break-inside:avoid}h2{break-after:avoid}th{background:#e3f2f1}@page{size:A4;margin:12mm}@media print{body{margin:0;padding:0;font-size:11px}small,span{font-size:10px}svg{max-height:295px}*{print-color-adjust:exact}}</style>
-  <body><header><b>BoardLink 0.1.2　/　UART 双板检查</b>${E(new Date().toLocaleString())}</header>
+  <body><header><b>BoardLink 0.1.3　/　UART 双板检查</b>${E(new Date().toLocaleString())}</header>
   <h1>${status}　·　${r.bad?r.bad+' 项冲突　':''}${r.wait?r.wait+' 项待确认':''}${r.status==='ok'?levels.ok:''}</h1>
   ${r.referenceConflicts?`<p class="wait">${referenceWarning(r)}</p>`:''}
   <header><b>A　${label(s.a)}</b><b>B　${label(s.b)}</b></header>
@@ -988,9 +1250,7 @@ $('file').onchange=async e=>{
 }
 function focusWire(i){
   selected=selected===i?-1:i
-  const y=document.querySelector('.canvas').scrollTop
   render()
-  document.querySelector('.canvas').scrollTop=y
   if(selected>=0){
     const pane=document.querySelector('.messages')
     pane.scrollTop=Math.max(0,pane.scrollHeight-pane.clientHeight)

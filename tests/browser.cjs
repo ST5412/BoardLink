@@ -192,8 +192,10 @@ const run=async()=>{
       assert.match(await p.locator('h1').innerText(),file===report?/模拟改线预览/:/当前方案/)
       assert.equal(await p.locator('table').first().locator('tbody tr').count(),4)
     }
+    await p.goto(pathToFileURL(path.join(root,'BoardLink.html')).href)
+    await require('./drag.browser.cjs')({p,dest,action,summary,demo,save,load})
     assert.deepEqual(errors,[]);assert.deepEqual(requests,[])
-    console.log('PASS · import, GPIO, lock, undo, revisions, save/load, legacy, UEXT, MicroMod, evidence conflicts, 4 public cases, offline HTML, 5 viewports')
+    console.log('PASS · import, GPIO, lock, undo, revisions, save/load, legacy, UEXT, MicroMod, evidence conflicts, 4 public cases, offline HTML, 5 viewports, mouse and touch rewiring')
     console.log(dest)
   }finally{await browser.close()}
 }

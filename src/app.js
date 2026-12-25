@@ -26,7 +26,7 @@ const flag=(level,t)=>`<span class="flag ${level}">${E(t||levels[level])}</span>
 const tag=p=>E(roleName[p?.role]||'—')
 const sideName=k=>k==='a'?'A':'B'
 let {s,baseline}=makeDemo(C,EXAMPLES),example='cross',preview=null,selected=-1,history=[],timer
-let draft=null,upload='',view='pins',dirty=false
+let draft=null,upload='',view='pins',dirty=false,cancelDrag=null
 function notify(msg){
   if($('modal').open){
     let error=$('dialog-error')
@@ -112,7 +112,29 @@ function compareTab(){
     <div>${btn('old','套用旧线序','outline',preview?'disabled':'')} ${btn('baseline','更新基准','outline',preview||C.check(s).status!=='ok'?'disabled':'')} ${btn('clearbase','清除基准','plain')}</div></div>
     <p>按基准线序复查，当前改线不会改变旧线束结论。请另行核对连接器型号、朝向和物理尺寸。</p></div>${diffTable(r)}`
 }
+function commitDrag({map,changed,supply}){
+  if(preview)return
+  const original=s.map
+  const apply=()=>{
+    if(preview||s.map!==original)return
+    record()
+    s.before=original.slice()
+    s.map=map
+    selected=-1
+    render()
+    notify(changed.length===2?'已交换两条线，可撤销':'已更新线序，可撤销')
+  }
+  if(!supply)return apply()
+  const name=id=>id?E(s.b.ref+'.'+id)+' · '+tag(s.b.pins.find(p=>p.id===id)):'未连接'
+  modal('确认调整电源或地线',`<p>这次拖动涉及电源或地线。请核对下列针脚，确认后只更新当前方案。</p>
+    <div class="scroll"><table class="power-changes"><thead><tr><th>A 板针脚</th><th>原 B 端</th><th>改接至 B 端</th></tr></thead>
+    <tbody>${changed.map(i=>`<tr><td>${endpoint(s.a,s.a.pins[i])}</td><td>${name(original[i])}</td><td>${name(map[i])}</td></tr>`).join('')}</tbody></table></div>
+    <div class="rowbtn end">${btn('close','取消','outline')}<button id="confirm-wire" class="primary">确认调整</button></div>`)
+  $('confirm-wire').onclick=()=>{$('modal').close();apply()}
+}
 function render(){
+  cancelDrag?.()
+  const top=document.querySelector('.canvas')?.scrollTop||0
   const a=state(),r=C.check(a),base=baseline?C.reuse(baseline,s.a,s.b):null
   const locked=preview?'disabled':''
   $('main').innerHTML=`<div class="heading"><div><h1>双板接线检查 <span class="type">UART</span></h1>
@@ -123,8 +145,8 @@ function render(){
     <div class="layout"><div class="panel drawingbox"><div class="between top"><h2>线束视图 ${preview?flag('wait','模拟中'):''}</h2><div class="rowbtn">${btn('undo','↶ 撤销','plain',history.length&&!preview?'':'disabled')}
     ${btn('straight','同号直通','outline',locked)}${btn('reverse','反序','outline',locked)}</div></div>
     <div class="boards">${boardlabel('a')}${boardlabel('b')}</div>
-    <div class="canvas">${wiring(a,r,selected)}</div>
-    <div class="legend"><span><i></i>信号</span><span><i></i>电源</span><span><i></i>地线</span><span><i></i>冲突</span>${r.wait?'<span><i></i>待确认</span>':''}<div class="spacer"></div>点击连线查看路径</div>
+    <div class="wire-stage${preview?' readonly':''}"><div class="canvas">${wiring(a,r,selected)}</div><div class="drag-hint" role="status" hidden></div></div>
+    <div class="legend"><span><i></i>信号</span><span><i></i>电源</span><span><i></i>地线</span><span><i></i>冲突</span>${r.wait?'<span><i></i>待确认</span>':''}<div class="spacer"></div><div class="wire-tip">${preview?'预览中 · 退出后可拖线':'<b>拖线到针脚调序</b> · 点击查看路径'}</div></div>
     </div>${resultPanel(r)}</div>
     <div class="panel lower"><div class="between tabs"><div class="rowbtn">
     ${btn('pins','逐针接线',view==='pins'?'tab active':'tab')}
@@ -132,9 +154,13 @@ function render(){
     ${base?btn('compare',oldVerdict(base.verdict),'flag '+base.verdict):btn('baseline','＋ 设为基准','plain',preview||r.status!=='ok'?'disabled':'')}</div>
     ${view==='compare'?compareTab():`<div class="scroll"><table><thead><tr><th>A 板针脚</th><th>A 板网络</th><th>连接至 B 板 ▾</th><th>B 板网络</th><th>检查结论</th><th>保护</th><th>详情</th></tr></thead><tbody>${connectionRows(r)}</tbody></table></div>`}
     </div>
-    <footer><span>BoardLink 0.1.2　 ·　 数据仅在本机处理</span><span>仅检查指定接线关系，电平、供电能力与实物通信需另行验证。</span></footer>`
+    <footer><span>BoardLink 0.1.3　 ·　 数据仅在本机处理</span><span>仅检查指定接线关系，电平、供电能力与实物通信需另行验证。</span></footer>`
+  const canvas=document.querySelector('.canvas')
+  canvas.scrollTop=top
+  cancelDrag=preview?null:bindWiring(canvas,s,{focus:focusWire,commit:commitDrag,notify})
 }
 function modal(title,body){
+  cancelDrag?.()
   $('modal').innerHTML=`<div class="between mtop"><h2 id="modtitle">${E(title)}</h2>${btn('close','×','x','aria-label="关闭"')}</div><div class="modalbody">${body}</div>`
   if(!$('modal').open)$('modal').showModal()
 }
@@ -268,6 +294,7 @@ function showSources(){
 function showHelp(){
   modal('如何用 BoardLink 检查接线',`<div class="guide">
   <h3>先体验一次</h3><p>默认示例的显示板内部已交换收发信号。点红线，核对 J2.2 标识与 U2.3 的实际功能。点“模拟改线并复查”查看直通效果，选“应用线序”才会写入当前方案。</p>
+  <h3>直接拖线调序</h3><p>把从 J1.2 出发的红线拖到右侧 J2.2，松开即可交换两条线。也能拖动金色针脚，在同侧换位置或跨板接线。拖到空白处松开或按 Esc 取消，改完可点“撤销”。锁定的线不能交换。涉及电源或地线时需确认。要断开一根线，在“逐针接线”中选“未连接”。</p>
   <h3>复查公开工程</h3><p>用右上角示例菜单依次切换“公开板 · 原始接线”“公开板 · 互换收发”“公开板 · 模拟改版”。在三线示例上方点“查看依据”查看针号对照。</p>
   <h3>核对复用脚与资料冲突</h3><p>打开“方向案例”试用两组单板摘录。芯片复用列表和网名只供参考。点“引脚”可分别录入引脚表、板包的方向，TX 均表示本板发送。两份资料相反时，先查实际编译版本。改动资料或切换方向会清空复用依据，需要重新填写。切换案例不会修改当前接线。</p>
   <h3>导入两块板</h3><p>在嘉立创 EDA 专业版的原理图界面选择“导出 → 网表”，使用嘉立创专业版格式。或在 BoardLink 目录用 PowerShell 执行 <code>.\\tools\\export.ps1 -Side A</code>，再将 A 换成 B 读取另一块板。脚本写入 work 目录。</p>
@@ -297,7 +324,7 @@ function report(){
   const label=b=>E(b.title+' · '+b.ref+'（'+source(b)+'）')
   const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>BoardLink | ${status}</title>
   <style>body{font:14px/1.6 "Microsoft YaHei",sans-serif;max-width:1040px;margin:3% auto;padding:15px;color:#153c48}h1{font-size:23px}h2{font-size:17px}header{display:flex;justify-content:space-between;gap:16px}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border-bottom:1px solid #bdcbd0;overflow-wrap:anywhere;text-align:left;padding:10px}.bad{color:#ae352b}.wait,.uncertain{color:#915517}.ok,.direct{color:#067260}small,span{display:block;font-size:12px}small{font-weight:600}svg{max-height:510px;width:100%}tr{break-inside:avoid}h2{break-after:avoid}th{background:#e3f2f1}@page{size:A4;margin:12mm}@media print{body{margin:0;padding:0;font-size:11px}small,span{font-size:10px}svg{max-height:295px}*{print-color-adjust:exact}}</style>
-  <body><header><b>BoardLink 0.1.2　/　UART 双板检查</b>${E(new Date().toLocaleString())}</header>
+  <body><header><b>BoardLink 0.1.3　/　UART 双板检查</b>${E(new Date().toLocaleString())}</header>
   <h1>${status}　·　${r.bad?r.bad+' 项冲突　':''}${r.wait?r.wait+' 项待确认':''}${r.status==='ok'?levels.ok:''}</h1>
   ${r.referenceConflicts?`<p class="wait">${referenceWarning(r)}</p>`:''}
   <header><b>A　${label(s.a)}</b><b>B　${label(s.b)}</b></header>
@@ -329,9 +356,7 @@ $('file').onchange=async e=>{
 }
 function focusWire(i){
   selected=selected===i?-1:i
-  const y=document.querySelector('.canvas').scrollTop
   render()
-  document.querySelector('.canvas').scrollTop=y
   if(selected>=0){
     const pane=document.querySelector('.messages')
     pane.scrollTop=Math.max(0,pane.scrollHeight-pane.clientHeight)

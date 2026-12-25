@@ -4,7 +4,7 @@ const load=file=>fs.readFileSync(path.join(root,file),'utf8')
 const fixtures=Object.fromEntries(['controller','display','display-v2'].map(k=>[k,JSON.parse(load('examples/'+k+'.enet'))]))
 for(const k of ['mini','ftdi'])fixtures[k]=JSON.parse(load('examples/sparkfun/'+k+'.enet'))
 for(const k of ['uext','micromod'])fixtures[k]=JSON.parse(load('examples/direction/'+k+'.json'))
-const script=['core','demo','drawing','app'].map(k=>load('src/'+k+'.js')).join('\n;\n')
+const script=['core','demo','drawing','drag','app'].map(k=>load('src/'+k+'.js')).join('\n;\n')
 const notices=['LICENSE','THIRD_PARTY_NOTICES.txt','examples/direction/OLIMEX-LICENSE.txt']
   .map(file=>load(file).trimEnd()).join('\n\n')
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c')

@@ -346,6 +346,45 @@
     const wait=rows.filter(r=>r.level==='wait').length+issues.filter(t=>t.level==='wait').length
     return {rows,issues,bad,wait,referenceConflicts,status:bad?'bad':wait?'wait':'ok'}
   }
+  // Dragging is a manual edit. Plan it without touching the saved cable or its baseline.
+  // Indices refer to the full connector, even when the drawing hides unused pins.
+  function rewire(s,from,to){
+    const {a,b,map,locks}=s
+    const owner=id=>map.indexOf(id)===map.lastIndexOf(id)?map.indexOf(id):-2
+    const right=id=>b.pins.find(p=>p.id===id)
+    const ambiguous={error:'同一针脚接了多根线，请从具体连线拖到空针'}
+    const empty={error:'请把空针拖到对侧针脚'}
+    const invalid={error:'请拖到参与接线的针脚'}
+    if(!['wire','a','b'].includes(from.side)||!['a','b'].includes(to.side)||
+      !(from.side==='b'?b:a).pins[from.index]||!s[to.side].pins[to.index])return invalid
+    const next=map.slice()
+    if(from.side!=='b'&&to.side==='a'){
+      // Move the A end of a wire, swapping A rows when both are connected.
+      if(!right(map[from.index]))return empty
+      next[to.index]=map[from.index]
+      next[from.index]=map[to.index]
+    }else{
+      const i=from.side!=='b'?from.index:to.side==='a'?to.index:owner(b.pins[from.index].id)
+      if(i===-2)return ambiguous
+      if(i<0)return empty
+      const id=b.pins[to.side==='b'?to.index:from.index].id
+      const other=owner(id)
+      if(other===-2)return ambiguous
+      next[i]=id
+      if(other>=0)next[other]=map[i]
+    }
+    const changed=map.map((_,i)=>i).filter(i=>next[i]!==map[i])
+    if(!changed.length)return {same:true}
+    let supply=false
+    for(const i of changed){
+      if(locks[i])return {error:'A 板 '+a.ref+'.'+a.pins[i].id+' 已锁定，请先在逐针接线中解锁'}
+      const dest=right(next[i])
+      if(a.pins[i].role==='SKIP'||dest?.role==='SKIP'||(next[i]&&!dest))return invalid
+      if(dest&&next.indexOf(dest.id)!==next.lastIndexOf(dest.id))return ambiguous
+      if(rail(a.pins[i].role)||rail(right(map[i])?.role)||rail(dest?.role))supply=true
+    }
+    return {map:next,changed,supply}
+  }
   // A confirmed full-duplex UART has exactly one TX and one RX per side.
   // Each has one valid peer, hence every changed endpoint is necessary.
   function propose(s){
@@ -399,7 +438,7 @@
     const unknown=origin(old.a)!==origin(a)||origin(old.b)!==origin(b)||old.a.ref!==a.ref||old.b.ref!==b.ref||old.a.pins.length!==a.pins.length||old.b.pins.length!==b.pins.length||changes.some(c=>c.from==='无此针'||c.to==='无此针')
     return {next,changes,verdict:removed||verdict==='bad'?'bad':unknown||verdict==='wait'||check(old).status!=='ok'?'wait':'ok'}
   }
-  const api={roles,rail,signal,origin,pathInfo,parse,connector,validate,validateBoard,check,propose,reuse,natural,
+  const api={roles,rail,signal,origin,pathInfo,parse,connector,validate,validateBoard,check,rewire,propose,reuse,natural,
     suggestion,evidence,chooseRole,confirm,setReference,markChanges,restore}
   if(typeof module!=='undefined'&&module.exports) module.exports=api
   else root.BoardLink=api
